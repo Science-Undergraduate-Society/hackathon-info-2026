@@ -1,17 +1,17 @@
-/* PLACEHOLDERS: swap these for the real values once San shares the brand. */
+/* Colours and font come from the Figma design (hack-the-coast-2027).
+   Type scale, spacing and layout are still placeholders. */
 :root {
   /* Colours */
-  --color-bg: #0b0d17;
-  --color-surface: #161a2b;
-  --color-text: #f2f3f7;
-  --color-text-muted: #a3a8bf;
-  --color-primary: #6c5ce7;
-  --color-accent: #00d1b2;
-  --color-border: #2a2f45;
+  --color-navy: #081736;
+  --color-cream: #ffdeb1;
+  --color-plum: #83387f;
+  --color-white: #ffffff;
+  --color-bg: var(--color-navy);
+  --color-text: var(--color-cream);
 
-  /* Fonts */
-  --font-heading: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Fonts (Figtree is loaded in index.html) */
+  --font-heading: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
 
   /* Type scale */

@@ -1,0 +1,56 @@
+/* The box keeps the painting's aspect ratio, or gets taller on narrow screens
+   (the painting is then cropped at the sides, never top or bottom). Either way
+   the painting fills the box's height exactly, so sizing the text in cqh
+   (1% of this container's height) keeps it in the same place on the art at
+   every screen width. Numbers are from the 1440 x 1079 design frame. */
+.hero {
+  container-type: size;
+  /* An explicit width stops aspect-ratio from turning min-height into a
+     minimum width (which made the hero wider than a phone screen). */
+  width: 100%;
+  aspect-ratio: 1156 / 867;
+  min-height: 32rem;
+  background: url('/images/hero.jpg') center / cover no-repeat;
+  position: relative;
+  text-align: center;
+  line-height: 1;
+}
+
+/* The rippling copy of the painting sits behind the text. It stays hidden
+   until its first frame is drawn (and forever if WebGL is unavailable), so
+   the CSS background above is always the fallback. */
+.hero__ripple {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.hero__ripple--ready {
+  opacity: 1;
+}
+
+.hero > :not(.hero__ripple) {
+  position: relative;
+}
+
+.hero__presenter {
+  padding-top: 30.99cqh;
+  font-size: 2.224cqh; /* 24px */
+  font-weight: 500;
+}
+
+.hero__title {
+  margin-top: 0.575cqh;
+  font-family: var(--font-heading);
+  font-size: 8.897cqh; /* 96px */
+  font-weight: 700;
+}
+
+.hero__date {
+  margin-top: 12.27cqh;
+  font-size: 3.707cqh; /* 40px */
+  font-weight: 600;
+  color: var(--color-plum);
+}

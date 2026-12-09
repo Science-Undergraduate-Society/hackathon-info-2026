@@ -1,0 +1,34 @@
+/* Sizes are from the 1440 px design frame; they shrink on smaller screens and
+   stop growing at the design size. */
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: var(--space-7);
+  padding: 0 var(--space-4) clamp(2.5rem, 5.3vw, 4.75rem);
+  text-align: center;
+}
+
+/* The PNG has transparent padding: at 164.6px wide its visible circle is the
+   design's 137px. */
+.footer__logo {
+  width: clamp(6rem, 11.43vw, 10.29rem);
+}
+
+.footer__socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(1rem, 4.65vw, 4.1875rem); /* 67px */
+  margin-top: clamp(1.75rem, 4.26vw, 3.83rem);
+}
+
+.footer__icon {
+  width: clamp(2rem, 5.28vw, 4.75rem); /* 76px; 2rem minimum keeps all 7 on one row on phones */
+}
+
+.footer__copyright {
+  margin-top: clamp(2rem, 4.44vw, 4rem);
+  color: var(--color-white);
+  font-size: clamp(0.875rem, 1.39vw, 1.25rem); /* 20px */
+}

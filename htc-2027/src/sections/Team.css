@@ -1,0 +1,101 @@
+.team {
+  margin-top: var(--space-7);
+}
+
+/* The reef image stops just above the clams; fade its bottom edge into the
+   page navy so no hard line shows between the clams. */
+.team__reef {
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(to bottom, #000 88%, transparent);
+}
+
+.team__row {
+  /* Clams are 308px wide with 23px between them in the 1440 px design. */
+  --clam-width: clamp(10rem, 21.39vw, 19.25rem);
+  overflow: hidden;
+  padding-bottom: 3.5rem; /* room for the caption under a clam */
+}
+
+.team__track {
+  display: flex;
+  width: max-content;
+  animation: team-scroll calc(var(--count) * 5s) linear infinite;
+}
+
+/* "Animation stops when hovered", like the 2026 site. */
+.team__track:hover,
+.team__track:focus-within {
+  animation-play-state: paused;
+}
+
+@keyframes team-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* A margin rather than flex gap, so exactly half the track is one copy of
+   the list and the loop lines up. */
+.clam {
+  position: relative;
+  flex: none;
+  width: var(--clam-width);
+  aspect-ratio: 405 / 504;
+  margin-right: calc(var(--clam-width) * 0.0747);
+  outline-offset: 4px;
+}
+
+.clam img {
+  position: absolute;
+}
+
+.clam__shell {
+  inset: 0;
+  width: 100%;
+}
+
+/* Photo circle on top of the shell. Position is relative to the clam,
+   measured from the design. */
+.clam__photo {
+  left: 26.23%;
+  top: 28.05%;
+  width: 47.68%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.clam__caption {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding-top: var(--space-2);
+  font-size: var(--text-base);
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.clam:hover .clam__caption,
+.clam:focus-visible .clam__caption {
+  opacity: 1;
+}
+
+/* No scrolling for people who ask for less motion: show one copy of the
+   list and let them scroll it sideways themselves. */
+@media (prefers-reduced-motion: reduce) {
+  .team__row {
+    overflow-x: auto;
+  }
+
+  .team__track {
+    animation: none;
+  }
+
+  .clam--copy {
+    display: none;
+  }
+}
