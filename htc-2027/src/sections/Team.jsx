@@ -1,0 +1,37 @@
+import { team } from '../data/team.js'
+import './Team.css'
+
+export default function Team() {
+  // The list is rendered twice so the scrolling row can loop without a gap:
+  // the animation moves it left by exactly one copy, then starts over.
+  const clams = [...team, ...team]
+
+  return (
+    <section className="team">
+      <img className="team__reef" src="/images/reef.jpg" width="1440" height="810" loading="lazy" alt="" />
+      <div className="team__row">
+        <ul className="team__track" style={{ '--count': team.length }}>
+          {clams.map((member, i) => {
+            const isCopy = i >= team.length
+            return (
+              <li
+                key={i}
+                className={isCopy ? 'clam clam--copy' : 'clam'}
+                aria-hidden={isCopy || undefined}
+                tabIndex={isCopy ? -1 : 0}
+              >
+                <img className="clam__shell" src="/images/clam.png" alt="" />
+                <img className="clam__photo" src={member.photo} alt="" />
+                <p className="clam__caption">
+                  {member.name}
+                  <br />
+                  {member.role}
+                </p>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </section>
+  )
+}

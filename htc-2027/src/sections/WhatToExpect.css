@@ -1,0 +1,9 @@
+.expect {
+  margin-top: var(--space-7);
+}
+
+/* The image's top and bottom edges are the page navy, so it blends in. */
+.expect__map {
+  width: 100%;
+  height: auto;
+}
