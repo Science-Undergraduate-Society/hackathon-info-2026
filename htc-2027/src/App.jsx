@@ -10,6 +10,7 @@ import Team from './sections/Team.jsx'
 import Sponsors from './sections/Sponsors.jsx'
 import Footer from './sections/Footer.jsx'
 import BackToTop from './sections/BackToTop.jsx'
+import Bubbles from './sections/Bubbles.jsx'
 
 export default function App() {
   useEffect(() => startReveal(), [])
@@ -27,6 +28,7 @@ export default function App() {
         <Sponsors />
       </main>
       <Footer />
+      <Bubbles />
       <BackToTop />
     </>
   )

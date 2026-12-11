@@ -15,6 +15,87 @@
   line-height: 1.2143; /* 34px */
   text-align: center;
   position: relative; /* anchors the jellyfish */
+  isolation: isolate; /* lets the light rays sit between background and content */
+  overflow-x: clip; /* the swaying rays would otherwise widen the page */
+}
+
+/* Sunlight from the surface: soft beams fanning down from above the middle
+   of the page, fading out with depth. Two sets of beams sway at different
+   speeds, so the light seems to shift like it does under real water. */
+.about::before,
+.about::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: min(62.5rem, 95vw);
+  transform-origin: 50% -40%; /* where the beams meet, above the page */
+  mask-image: linear-gradient(black, transparent);
+  pointer-events: none;
+}
+
+.about::before {
+  background: conic-gradient(
+    from 148deg at 50% -40%,
+    transparent 0deg,
+    rgb(255 255 255 / 0.5) 4deg,
+    transparent 8deg 15deg,
+    rgb(255 255 255 / 0.35) 18deg,
+    transparent 21deg 30deg,
+    rgb(255 255 255 / 0.55) 34deg,
+    transparent 39deg 47deg,
+    rgb(255 255 255 / 0.3) 50deg,
+    transparent 53deg 58deg,
+    rgb(255 255 255 / 0.45) 61deg,
+    transparent 64deg
+  );
+  opacity: 0.35;
+}
+
+.about::after {
+  background: conic-gradient(
+    from 152deg at 50% -40%,
+    transparent 0deg 6deg,
+    rgb(255 255 255 / 0.4) 9deg,
+    transparent 12deg 24deg,
+    rgb(255 255 255 / 0.5) 26deg,
+    transparent 29deg 41deg,
+    rgb(255 255 255 / 0.35) 44deg,
+    transparent 48deg
+  );
+  opacity: 0.25;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .about::before {
+    animation: rays-sway 11s ease-in-out infinite alternate;
+  }
+
+  .about::after {
+    animation:
+      rays-sway 7s ease-in-out -3s infinite alternate-reverse,
+      rays-flicker 5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes rays-sway {
+  from {
+    rotate: -3deg;
+  }
+
+  to {
+    rotate: 3deg;
+  }
+}
+
+@keyframes rays-flicker {
+  from {
+    opacity: 0.1;
+  }
+
+  to {
+    opacity: 0.35;
+  }
 }
 
 .about__heading {
@@ -242,6 +323,30 @@
         turtle-swim linear both;
       animation-timeline: auto, view();
     }
+  }
+}
+
+/* Mascots puff up a little under the mouse. They grow with `scale`, which
+   none of their animations use. The jellyfish's transition also repeats the
+   scroll reveal's two (see global.css), since this one replaces it; its
+   selector needs to outweigh the reveal's two attribute selectors. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .about__otter,
+  .about__turtle {
+    transition: scale 0.3s ease-out;
+  }
+
+  .about .about__jellyfish[data-reveal] {
+    transition:
+      opacity 0.7s ease-out,
+      translate 0.7s ease-out,
+      scale 0.3s ease-out;
+  }
+
+  .about__otter:hover,
+  .about__turtle:hover,
+  .about__jellyfish:hover {
+    scale: 1.08;
   }
 }
 

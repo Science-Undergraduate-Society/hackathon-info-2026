@@ -1,22 +1,31 @@
-// Subtle water ripples over an image, following the pointer.
+// Water ripples and sun glitter on the sea of a painting, following the pointer.
 //
 // The water's surface is a height grid simulated on the CPU (one cell per
 // CELL_PX CSS pixels). Each frame it is uploaded as a texture, and a WebGL
 // shader draws the image shifted by the surface's slope, which is what makes
 // it look refracted. Simulating on the CPU keeps the WebGL side to one plain
 // shader, with no float textures that some phones don't support.
+//
+// Only the sea moves: nothing above the horizon is simulated or shifted, and
+// the pointer only makes drops on the water. The sea is drawn in perspective:
+// waves travel slower and drops are smaller the closer they are to the
+// horizon, and squashed top to bottom, so rings flatten into ellipses as they
+// head out to sea.
 
 // Tuning: these are what make it gentle rather than dramatic.
-const CELL_PX = 4 // size of one simulation cell, in CSS pixels
-const DAMPING = 0.965 // fraction of a wave kept each frame (lower fades sooner)
-const DROP_RADIUS = 3 // radius of the dip the pointer makes, in cells
-const DROP_STRENGTH = 0.6 // depth of that dip
-const REFRACTION = 0.03 // how far the image shifts per unit of slope (in UV)
+const CELL_PX = 3 // size of one simulation cell, in CSS pixels
+const DAMPING = 0.97 // fraction of a wave kept each frame (lower fades sooner)
+const DROP_RADIUS = 5 // radius of the dip the pointer makes, in cells, at the near edge of the sea
+const DROP_STRENGTH = 0.7 // depth of that dip
+const REFRACTION = 0.035 // how far the image shifts per unit of slope (in UV)
 const SHADING = 0.12 // how much slopes facing the light brighten (and others darken)
+const FLATTEN = 0.6 // height of a ring over its width at the near edge of the sea
+const FAR_LIMIT = 0.08 // water nearer the horizon than this (0 = horizon, 1 = near edge) stays still
+const GLITTER = 0.55 // brightness of the sun's glitter on the water
 const IDLE_FRAMES = 240 // frames to keep simulating after the last drop
-const AMBIENT_RADIUS = 5 // the water's own drops: wider and gentler than the pointer's
-const AMBIENT_STRENGTH = 0.6
-const AMBIENT_GAP_MS = [700, 1800] // random pause between them
+const AMBIENT_RADIUS = 7 // the water's own drops: wider and gentler than the pointer's
+const AMBIENT_STRENGTH = 0.5
+const AMBIENT_GAP_MS = [500, 1400] // random pause between them
 
 const VERTEX_SHADER = `
 attribute vec2 aPos;
@@ -28,29 +37,80 @@ void main() {
 }`
 
 const FRAGMENT_SHADER = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform sampler2D uImage;
 uniform sampler2D uHeight;
 uniform vec2 uCell;      // one simulation cell, in UV units
 uniform vec2 uCoverFrac; // part of the image that is visible (CSS "cover")
+uniform float uHorizon;  // the horizon's height on the canvas, in UV
+uniform float uSunX;     // the sun's position across the canvas, in UV
+uniform float uAspect;   // canvas width over height
+uniform float uTime;     // seconds
 uniform float uRefraction;
 uniform float uShading;
+uniform float uGlitter;
 varying vec2 vUv;
 
 float height(vec2 uv) {
   return texture2D(uHeight, uv).r * 2.0 - 1.0;
 }
 
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// Smooth random values between 0 and 1, changing over about one unit.
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+
 void main() {
+  // How near this point of the sea is: 0 on the horizon, 1 at the canvas
+  // bottom. Sky is below 0 and stays untouched.
+  float near = (vUv.y - uHorizon) / (1.0 - uHorizon);
+  if (near <= 0.0) {
+    gl_FragColor = texture2D(uImage, 0.5 + (vUv - 0.5) * uCoverFrac);
+    return;
+  }
+  // Distant water shifts less, and fades to perfectly still at the horizon.
+  float strength = near * smoothstep(0.0, 0.06, near);
+
   vec2 slope = vec2(
     height(vUv + vec2(uCell.x, 0.0)) - height(vUv - vec2(uCell.x, 0.0)),
     height(vUv + vec2(0.0, uCell.y)) - height(vUv - vec2(0.0, uCell.y))
   );
-  vec2 uv = vUv + slope * uRefraction;
+  vec2 uv = vUv + slope * uRefraction * strength;
+  uv.y = max(uv.y, uHorizon + 0.002); // never pull sky colours onto the sea
   vec4 color = texture2D(uImage, 0.5 + (uv - 0.5) * uCoverFrac);
   // Faint light from the top left, so ripples show on smooth parts of the
   // painting too, where shifting the image alone changes almost nothing.
-  color.rgb += dot(slope, vec2(-0.7, -0.7)) * uShading;
+  color.rgb += dot(slope, vec2(-0.7, -0.7)) * uShading * strength;
+
+  // Sun glitter: sparkles in a path under the sun that widens toward the
+  // viewer. Sparkles are where two drifting noise patterns peak together.
+  // They are laid out on the sea's surface (x spreads and depth bunches up
+  // toward the horizon), so they shrink with distance, and ripples passing
+  // through the path jostle them.
+  float n = max(near, 0.05);
+  vec2 surface = vec2((uv.x - uSunX) * uAspect, 1.0) / n;
+  float a = noise(surface * vec2(36.0, 70.0) + vec2(uTime * 0.8, 0.0));
+  float b = noise(surface * vec2(44.0, 90.0) - vec2(uTime * 0.5, uTime * 0.9));
+  float sparkle = smoothstep(0.5, 0.85, a * b);
+  float path = exp(-pow((uv.x - uSunX) * uAspect / (0.04 + 0.2 * near), 2.0));
+  // Out by the horizon the sparkles would be smaller than a pixel and
+  // flicker as streaks, so they fade in a little nearer.
+  color.rgb += vec3(1.0, 0.96, 0.86) * sparkle * path * uGlitter * smoothstep(0.06, 0.16, near);
   gl_FragColor = color;
 }`
 
@@ -78,15 +138,18 @@ function makeTexture(gl, unit) {
 
 /**
  * Draws `imageSrc` into `canvas` (cropped like `background-size: cover`) and
- * ripples it when the pointer moves over `target`. Options:
+ * ripples its sea when the pointer moves over `target`. Options:
+ * - waterFrom: where the sea starts, as a fraction of the image's height
+ *   (its horizon). Required: nothing above it ever moves.
+ * - sunX: where the sun is across the image, as a fraction of its width.
+ *   The glitter path runs below it.
+ * - ambient: if true, the sea also ripples on its own, with soft drops at
+ *   random spots, while the canvas is on screen.
  * - onReady: called once the first frame is drawn.
- * - ambientFrom: if set, the water also ripples on its own, with soft drops
- *   falling at random below this fraction of the canvas height (so they land
- *   on the sea, not the sky), while the canvas is on screen.
  * Returns a cleanup function. Does nothing if WebGL is unavailable, so the
  * caller should keep a plain background underneath.
  */
-export function startRipple(canvas, target, imageSrc, { onReady, ambientFrom } = {}) {
+export function startRipple(canvas, target, imageSrc, { waterFrom, sunX = 0.5, ambient = false, onReady } = {}) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false })
   if (!gl) return () => {}
 
@@ -108,6 +171,8 @@ export function startRipple(canvas, target, imageSrc, { onReady, ambientFrom } =
   gl.uniform1i(uniform('uHeight'), 1)
   gl.uniform1f(uniform('uRefraction'), REFRACTION)
   gl.uniform1f(uniform('uShading'), SHADING)
+  gl.uniform1f(uniform('uGlitter'), GLITTER)
+  const uTime = uniform('uTime')
 
   makeTexture(gl, 0) // image, filled once it loads
   makeTexture(gl, 1) // height grid, refilled every frame
@@ -117,15 +182,21 @@ export function startRipple(canvas, target, imageSrc, { onReady, ambientFrom } =
   let cols = 0
   let rows = 0
   let current, previous, bytes
+  // Per grid row: how much smaller things look across (scaleX) and top to
+  // bottom (scaleY) than at the near edge of the sea, and the matching wave
+  // speed terms. Rows above firstRow (sky, and sea too far out) never move.
+  let scaleX, scaleY, speedX, speedY
+  let firstRow = 0
   let frame = 0
   let idle = 0
   let lastDrop = null
+  const startTime = performance.now()
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     const w = canvas.clientWidth
     const h = canvas.clientHeight
-    if (!w || !h) return
+    if (!w || !h || !image) return
     canvas.width = Math.round(w * dpr)
     canvas.height = Math.round(h * dpr)
     gl.viewport(0, 0, canvas.width, canvas.height)
@@ -137,22 +208,53 @@ export function startRipple(canvas, target, imageSrc, { onReady, ambientFrom } =
     bytes = new Uint8Array(cols * rows).fill(128) // 128 = flat water
     gl.uniform2f(uniform('uCell'), 1 / cols, 1 / rows)
 
-    if (image) {
-      const scale = Math.max(w / image.width, h / image.height)
-      gl.uniform2f(uniform('uCoverFrac'), w / (image.width * scale), h / (image.height * scale))
+    // Where the horizon and sun land on the canvas once the image is cropped.
+    const scale = Math.max(w / image.width, h / image.height)
+    const cover = [w / (image.width * scale), h / (image.height * scale)]
+    const horizon = 0.5 + (waterFrom - 0.5) / cover[1]
+    gl.uniform2f(uniform('uCoverFrac'), cover[0], cover[1])
+    gl.uniform1f(uniform('uHorizon'), horizon)
+    gl.uniform1f(uniform('uSunX'), 0.5 + (sunX - 0.5) / cover[0])
+    gl.uniform1f(uniform('uAspect'), w / h)
+
+    // Perspective on a flat sea: size across shrinks in step with the height
+    // above the canvas bottom up to the horizon, and size top to bottom with
+    // its square. Wave speed scales the same way, and the wave equation
+    // below takes speed squared.
+    scaleX = new Float32Array(rows)
+    scaleY = new Float32Array(rows)
+    speedX = new Float32Array(rows)
+    speedY = new Float32Array(rows)
+    firstRow = rows
+    for (let y = rows - 1; y >= 0; y--) {
+      const near = ((y + 0.5) / rows - horizon) / (1 - horizon)
+      if (near < FAR_LIMIT) break
+      firstRow = y
+      scaleX[y] = near
+      scaleY[y] = near * near * FLATTEN
+      speedX[y] = 0.5 * scaleX[y] ** 2
+      speedY[y] = 0.5 * scaleY[y] ** 2
     }
+    firstRow = Math.max(firstRow, 1)
     draw()
   }
 
   function step() {
-    // Classic two-buffer wave equation: each cell moves toward the average of
-    // its neighbours, minus where it was last frame, then loses some energy.
-    for (let y = 1; y < rows - 1; y++) {
+    // Two-buffer wave equation: each cell accelerates toward its neighbours,
+    // faster across than up and down, and slower out at sea; then it loses
+    // some energy. With both speed terms at 0.5 this is the classic ripple
+    // filter (average of the four neighbours, minus the last frame).
+    for (let y = firstRow; y < rows - 1; y++) {
+      const sx = speedX[y]
+      const sy = speedY[y]
       for (let x = 1; x < cols - 1; x++) {
         const i = y * cols + x
+        const c = current[i]
         const next =
-          ((current[i - 1] + current[i + 1] + current[i - cols] + current[i + cols]) / 2 -
-            previous[i]) *
+          (2 * c -
+            previous[i] +
+            sx * (current[i - 1] + current[i + 1] - 2 * c) +
+            sy * (current[i - cols] + current[i + cols] - 2 * c)) *
           DAMPING
         previous[i] = next
         bytes[i] = Math.max(0, Math.min(255, Math.round(128 + next * 127)))
@@ -163,38 +265,52 @@ export function startRipple(canvas, target, imageSrc, { onReady, ambientFrom } =
 
   function draw() {
     if (!image || !bytes) return
+    gl.uniform1f(uTime, (performance.now() - startTime) / 1000)
     gl.activeTexture(gl.TEXTURE1)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, cols, rows, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, bytes)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
 
-  // Only run the loop while there are waves, so an idle page uses no CPU.
+  // The glitter moves all the time, so frames run whenever the canvas is on
+  // screen and the tab is visible, and stop otherwise. The wave simulation
+  // only runs while there are waves.
+  let onScreen = false
   function loop() {
-    step()
-    draw()
-    idle -= 1
+    frame = 0
+    if (!onScreen || document.hidden) return
     if (idle > 0) {
-      frame = requestAnimationFrame(loop)
-    } else {
-      // Waves are long invisible by now; flatten the leftovers so no faint
-      // distortion stays frozen on screen.
-      current.fill(0)
-      previous.fill(0)
-      bytes.fill(128)
-      draw()
-      frame = 0
+      step()
+      idle -= 1
+      if (idle === 0) {
+        // Waves are long invisible by now; flatten the leftovers so no faint
+        // distortion stays frozen on screen.
+        current.fill(0)
+        previous.fill(0)
+        bytes.fill(128)
+      }
     }
+    draw()
+    frame = requestAnimationFrame(loop)
+  }
+  function wake() {
+    if (!frame) frame = requestAnimationFrame(loop)
   }
 
-  function drop(cx, cy, strength = DROP_STRENGTH, radius = DROP_RADIUS) {
-    for (let y = Math.max(1, cy - radius); y <= Math.min(rows - 2, cy + radius); y++) {
-      for (let x = Math.max(1, cx - radius); x <= Math.min(cols - 2, cx + radius); x++) {
-        const d = Math.hypot(x - cx, y - cy) / radius
+  // A dip in the water, smaller and flatter the further out it is. Returns
+  // false for points too far out to ripple, or not on the water at all.
+  function drop(cx, cy, strength, radius) {
+    if (cy < firstRow || cy > rows - 2) return false
+    const rx = Math.max(1, radius * scaleX[cy])
+    const ry = Math.max(1, radius * scaleY[cy])
+    for (let y = Math.max(firstRow, Math.floor(cy - ry)); y <= Math.min(rows - 2, Math.ceil(cy + ry)); y++) {
+      for (let x = Math.max(1, Math.floor(cx - rx)); x <= Math.min(cols - 2, Math.ceil(cx + rx)); x++) {
+        const d = Math.hypot((x - cx) / rx, (y - cy) / ry)
         if (d < 1) current[y * cols + x] -= strength * (0.5 + 0.5 * Math.cos(d * Math.PI))
       }
     }
     idle = IDLE_FRAMES
-    if (!frame) frame = requestAnimationFrame(loop)
+    wake()
+    return true
   }
 
   function onPointerMove(event) {
@@ -202,11 +318,16 @@ export function startRipple(canvas, target, imageSrc, { onReady, ambientFrom } =
     const rect = canvas.getBoundingClientRect()
     const cx = Math.floor((event.clientX - rect.left) / CELL_PX)
     const cy = Math.floor((event.clientY - rect.top) / CELL_PX)
-    // Skip drops closer than a radius to the last one, so slow movement
+    if (cy < firstRow || cy > rows - 2) return // over the sky, or too far out
+    // Skip drops closer than a drop's size to the last one, so slow movement
     // doesn't pile up into one deep hole.
-    if (lastDrop && Math.hypot(cx - lastDrop[0], cy - lastDrop[1]) < DROP_RADIUS) return
+    if (lastDrop) {
+      const dx = (cx - lastDrop[0]) / (DROP_RADIUS * scaleX[cy])
+      const dy = (cy - lastDrop[1]) / Math.max(1, DROP_RADIUS * scaleY[cy])
+      if (Math.hypot(dx, dy) < 1) return
+    }
     lastDrop = [cx, cy]
-    drop(cx, cy)
+    drop(cx, cy, DROP_STRENGTH, DROP_RADIUS)
   }
 
   const img = new Image()
@@ -216,6 +337,7 @@ export function startRipple(canvas, target, imageSrc, { onReady, ambientFrom } =
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
     resize()
     onReady?.()
+    wake()
   }
   img.src = imageSrc
 
@@ -223,31 +345,33 @@ export function startRipple(canvas, target, imageSrc, { onReady, ambientFrom } =
   observer.observe(canvas)
   target.addEventListener('pointermove', onPointerMove)
 
-  // Ambient drops. They only fall while the canvas is on screen and the tab
-  // is visible, so the simulation sleeps the rest of the time.
-  let onScreen = false
-  let ambientTimer = 0
   const visibility = new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting
+    if (onScreen) wake()
   })
+  visibility.observe(canvas)
+  document.addEventListener('visibilitychange', wake)
+
+  // Ambient drops, at random spots on the water within reach of the waves.
+  let ambientTimer = 0
   function ambientDrop() {
     const [min, max] = AMBIENT_GAP_MS
     ambientTimer = setTimeout(ambientDrop, min + Math.random() * (max - min))
     if (!onScreen || document.hidden || !image || !cols) return
     const cx = 1 + Math.floor(Math.random() * (cols - 2))
-    const cy = Math.floor(rows * (ambientFrom + Math.random() * (1 - ambientFrom)))
-    drop(cx, Math.min(cy, rows - 2), AMBIENT_STRENGTH, AMBIENT_RADIUS)
+    const cy = firstRow + Math.floor(Math.random() * (rows - 1 - firstRow))
+    drop(cx, cy, AMBIENT_STRENGTH, AMBIENT_RADIUS)
   }
-  if (ambientFrom != null) {
-    visibility.observe(canvas)
-    ambientDrop()
-  }
+  if (ambient) ambientDrop()
 
   return () => {
     cancelAnimationFrame(frame)
+    frame = 0
+    onScreen = false
     clearTimeout(ambientTimer)
     visibility.disconnect()
     observer.disconnect()
+    document.removeEventListener('visibilitychange', wake)
     target.removeEventListener('pointermove', onPointerMove)
     img.onload = null
     // Don't call loseContext() here: React StrictMode remounts on the same

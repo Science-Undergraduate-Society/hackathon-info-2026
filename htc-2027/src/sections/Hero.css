@@ -55,20 +55,57 @@
   font-weight: 500;
 }
 
-/* On load the three lines rise into place one after another. */
+/* Letters and words are inline blocks so they can move; words never break
+   across lines. */
+.hero__word,
+.hero__letter {
+  display: inline-block;
+}
+
+/* On load the title's letters roll in one after another like a wave, then
+   the other two lines rise into place. Every 7 seconds after that, a small
+   swell runs through the letters. The swell moves them with `translate`, so
+   it never fights the roll-in's `transform`. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero__title,
+  .hero__letter {
+    animation:
+      hero-letter-in 0.9s cubic-bezier(0.2, 0.8, 0.3, 1.15) both,
+      hero-letter-swell 7s ease-in-out infinite;
+    animation-delay:
+      calc(var(--letter) * 45ms),
+      calc(2.5s + var(--letter) * 70ms);
+  }
+
   .hero__presenter,
   .hero__date {
     animation: hero-rise 0.9s ease-out both;
   }
 
   .hero__presenter {
-    animation-delay: 0.15s;
+    animation-delay: 0.55s;
   }
 
   .hero__date {
-    animation-delay: 0.3s;
+    animation-delay: 0.7s;
+  }
+}
+
+@keyframes hero-letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) rotate(10deg);
+  }
+}
+
+@keyframes hero-letter-swell {
+  0%,
+  10%,
+  100% {
+    translate: 0;
+  }
+
+  5% {
+    translate: 0 -0.08em;
   }
 }
 
