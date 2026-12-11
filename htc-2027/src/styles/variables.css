@@ -5,6 +5,8 @@
   --color-navy: #081736;
   --color-cream: #ffdeb1;
   --color-plum: #83387f;
+  --color-pink: #de9fc9;
+  --color-grape: #34144a;
   --color-white: #ffffff;
   --color-bg: var(--color-navy);
   --color-text: var(--color-cream);
@@ -32,6 +34,6 @@
 
   /* Layout */
   --max-width: 1100px;
-  --nav-height: 64px;
+  --nav-height: 4.5rem; /* 72px, as on the 2026 site */
   --radius: 8px;
 }

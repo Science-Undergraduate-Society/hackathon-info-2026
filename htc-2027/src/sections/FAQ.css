@@ -1,8 +1,9 @@
 /* Sizes are from the 1440 px design frame; they shrink on smaller screens and
    stop growing at the design size. */
 .faq {
-  margin-top: var(--space-7);
-  padding-inline: var(--space-4);
+  /* Carries on the What to Expect gradient down to the page navy. */
+  background: linear-gradient(#053f63, var(--color-navy) 68.125rem);
+  padding: var(--space-7) var(--space-4) 0;
 }
 
 .faq__heading {
@@ -47,7 +48,8 @@
   cursor: pointer;
 }
 
-/* Plus sign drawn with two bars; the vertical bar hides when open (minus). */
+/* Plus sign drawn with two bars. When open, the vertical bar turns flat onto
+   the other one, leaving a minus. */
 .faq__icon {
   position: relative;
   flex: none;
@@ -71,7 +73,7 @@
 }
 
 .faq__question[aria-expanded='true'] .faq__icon::after {
-  display: none;
+  rotate: 90deg;
 }
 
 .faq__answer {
@@ -80,4 +82,39 @@
   padding-bottom: clamp(1.5rem, 4.58vw, 4.125rem); /* 66px */
   font-size: clamp(1rem, 1.67vw, 1.5rem); /* 24px */
   line-height: 1.2;
+}
+
+/* Answers slide open and shut. Animating to height: auto needs
+   interpolate-size; browsers without it just snap open, as before. The
+   allow-discrete display transition keeps a closing answer visible until its
+   height reaches 0, and @starting-style gives an opening one somewhere to
+   grow from. */
+@media (prefers-reduced-motion: no-preference) {
+  .faq__icon::after {
+    transition: rotate 0.3s ease;
+  }
+
+  .faq__answer {
+    interpolate-size: allow-keywords;
+    overflow: hidden;
+    transition:
+      height 0.3s ease,
+      padding-bottom 0.3s ease,
+      opacity 0.3s ease,
+      display 0.3s allow-discrete;
+  }
+
+  .faq__answer[hidden] {
+    height: 0;
+    padding-bottom: 0;
+    opacity: 0;
+  }
+
+  @starting-style {
+    .faq__answer:not([hidden]) {
+      height: 0;
+      padding-bottom: 0;
+      opacity: 0;
+    }
+  }
 }

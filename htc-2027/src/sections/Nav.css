@@ -1,0 +1,160 @@
+/* Fixed navbar, after the 2026 site's: SUS logo on the left, section links
+   on the right, a menu button on narrow screens. Over the hero it is a light
+   navy tint, enough to keep the cream links readable on the sky; once the
+   page scrolls it turns nearly solid, since the teal sections below are too
+   bright for cream text on a light tint. */
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  background: rgb(8 23 54 / 0.35);
+  backdrop-filter: blur(0.5rem);
+  transition: background-color 0.3s;
+}
+
+.nav--solid {
+  background: rgb(8 23 54 / 0.92);
+}
+
+.nav__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: 90rem;
+  height: var(--nav-height);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.nav__logo img {
+  width: auto;
+  height: 2.5rem;
+}
+
+.nav__link {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 0.375rem;
+  color: inherit;
+  font-size: 0.9375rem; /* 15px, as on the 2026 site */
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav__link:hover,
+.nav__link:focus-visible {
+  background: rgb(255 222 177 / 0.2);
+}
+
+/* Narrow screens: a menu button that opens the links as a dropdown. */
+.nav__toggle {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Three bars: the span is the middle one, its pseudo-elements the outer two.
+   Open, the middle bar hides and the outer two cross into an X. */
+.nav__toggle-bars,
+.nav__toggle-bars::before,
+.nav__toggle-bars::after {
+  display: block;
+  width: 1.5rem;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.nav__toggle-bars {
+  position: relative;
+}
+
+.nav__toggle-bars::before,
+.nav__toggle-bars::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+
+.nav__toggle-bars::before {
+  top: -0.4375rem;
+}
+
+.nav__toggle-bars::after {
+  top: 0.4375rem;
+}
+
+.nav__toggle[aria-expanded='true'] .nav__toggle-bars {
+  background: transparent;
+}
+
+.nav__toggle[aria-expanded='true'] .nav__toggle-bars::before {
+  top: 0;
+  rotate: 45deg;
+}
+
+.nav__toggle[aria-expanded='true'] .nav__toggle-bars::after {
+  top: 0;
+  rotate: -45deg;
+}
+
+.nav__links {
+  display: none;
+}
+
+.nav__links--open {
+  display: block;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  background: var(--color-navy); /* solid: the bar's blur doesn't reach down here */
+}
+
+.nav__links--open .nav__link {
+  padding-block: var(--space-2);
+  font-size: var(--text-base);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav__toggle-bars,
+  .nav__toggle-bars::before,
+  .nav__toggle-bars::after {
+    transition:
+      background-color 0.2s,
+      top 0.2s,
+      rotate 0.2s;
+  }
+}
+
+/* Wide screens: the links sit in the bar and the menu button goes away. */
+@media (min-width: 64rem) {
+  .nav__toggle {
+    display: none;
+  }
+
+  .nav__links,
+  .nav__links--open {
+    display: flex;
+    position: static;
+    gap: var(--space-2);
+    padding: 0;
+    background: none;
+  }
+
+  /* In case the menu was left open on a narrower window. */
+  .nav__links--open .nav__link {
+    padding-block: var(--space-1);
+    font-size: 0.9375rem;
+  }
+}

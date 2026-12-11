@@ -7,6 +7,18 @@
   margin: 0;
 }
 
+/* Navbar links scroll to their section and stop below the fixed navbar.
+   They glide there unless the visitor asks for less motion. */
+html {
+  scroll-padding-top: var(--nav-height);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   background: var(--color-bg);
   color: var(--color-text);
@@ -21,4 +33,35 @@ img {
 ul {
   padding: 0;
   list-style: none;
+}
+
+/* Scroll reveal (see src/reveal.js). Elements end exactly where the design
+   puts them; they only start lower and transparent. data-reveal="children"
+   reveals an element's children one after another instead of all at once.
+   It moves things with `translate`, leaving `transform` free for effects
+   such as the card tilt. */
+[data-reveal]:not([data-reveal='children']),
+[data-reveal='children'] > * {
+  transition:
+    opacity 0.7s ease-out,
+    translate 0.7s ease-out;
+  transition-delay: calc(var(--reveal-order, 0) * 100ms);
+}
+
+.reveal-ready [data-reveal]:not([data-reveal='children'], .is-revealed),
+.reveal-ready [data-reveal='children']:not(.is-revealed) > * {
+  opacity: 0;
+  translate: 0 1.5rem;
+}
+
+[data-reveal='children'] > :nth-child(2) {
+  --reveal-order: 1;
+}
+
+[data-reveal='children'] > :nth-child(3) {
+  --reveal-order: 2;
+}
+
+[data-reveal='children'] > :nth-child(4) {
+  --reveal-order: 3;
 }

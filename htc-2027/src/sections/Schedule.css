@@ -1,0 +1,119 @@
+/* Not in the 2027 design, so it borrows the design's type and colours:
+   headings and intro sized like What to Expect, cream rules like the FAQ. */
+.schedule {
+  /* The colour What to Expect ends on and the FAQ starts from, so the
+     section slots between them without a seam. */
+  background: #053f63;
+  padding: var(--space-7) var(--space-4) 0;
+  text-align: center;
+}
+
+.schedule__heading {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.33vw, 3rem); /* 48px */
+  font-weight: 700;
+  line-height: 1;
+}
+
+.schedule__intro {
+  margin-top: clamp(1rem, 2.01vw, 1.8125rem);
+  font-size: clamp(1.125rem, 1.94vw, 1.75rem); /* 28px */
+  font-weight: 500;
+  line-height: 1.2143;
+}
+
+.schedule__body {
+  max-width: 56rem;
+  margin: clamp(2rem, 4vw, 3.5rem) auto 0;
+}
+
+.schedule__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+/* Equal widths, so the two pills match side by side and when stacked on
+   phones. */
+.schedule__tab {
+  flex: 0 1 17rem;
+  padding: 0.625rem 1rem;
+  border: 2px solid var(--color-cream);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(1rem, 1.39vw, 1.25rem); /* 20px */
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.schedule__tab:hover {
+  background: rgb(255 222 177 / 0.15);
+}
+
+.schedule__tab[aria-selected='true'] {
+  background: var(--color-cream);
+  color: var(--color-navy);
+}
+
+.schedule__events {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  padding: 0;
+  border-bottom: 1px solid rgb(255 222 177 / 0.35);
+  list-style: none;
+  text-align: left;
+}
+
+/* Time on the left, event and room on the right; stacked on phones. */
+.schedule__event {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) 1fr;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-2);
+  border-top: 1px solid rgb(255 222 177 / 0.35);
+}
+
+.schedule__time {
+  font-size: clamp(1rem, 1.39vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.5rem;
+}
+
+.schedule__title {
+  font-size: clamp(1.125rem, 1.67vw, 1.5rem); /* 24px */
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.schedule__place {
+  margin-top: var(--space-1);
+  font-size: clamp(0.9375rem, 1.25vw, 1.125rem);
+  opacity: 0.8;
+}
+
+@media (max-width: 40rem) {
+  .schedule__event {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .schedule__tab {
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .schedule__panel {
+    animation: schedule-in 0.35s ease-out;
+  }
+}
+
+@keyframes schedule-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}

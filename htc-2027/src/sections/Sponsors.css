@@ -1,0 +1,89 @@
+/* Not in the 2027 design: headings sized like the others, and logos on
+   white tiles with the design's card corners. White tiles because most of
+   the logo files are dark artwork on transparency, which disappears on the
+   page navy. */
+.sponsors {
+  padding: var(--space-7) var(--space-4) 0;
+  text-align: center;
+}
+
+.sponsors__heading {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.33vw, 3rem); /* 48px */
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sponsors__subheading {
+  margin-top: clamp(3rem, 6vw, 5rem);
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Centred rows rather than a grid, so a short last row sits in the
+   middle. */
+.sponsors__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+  max-width: 73.5rem;
+  margin: clamp(2rem, 4vw, 3rem) auto 0;
+}
+
+/* Two tiles to a row on phones. */
+.sponsors__list--main > li {
+  flex: 0 1 clamp(9rem, 40vw, 16.5rem);
+}
+
+.sponsors__list--in-kind > li {
+  flex: 0 1 clamp(9rem, 40vw, 12.5rem);
+}
+
+/* Flex rather than grid centring: a flex item's max-height: 100% resolves
+   against the tile's fixed height, which keeps tall logos inside it. */
+.sponsors__tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(6rem, 12vw, 9rem);
+  padding: clamp(var(--space-3), 1.7vw, var(--space-4));
+  border-radius: 1.25rem;
+  background: var(--color-white);
+}
+
+.sponsors__tile img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* In-kind tiles are smaller. Logos keep the 2026 site's sizes relative to
+   each other, scaled to fit. */
+.sponsors__list--in-kind .sponsors__tile {
+  height: clamp(5.5rem, 10vw, 8rem);
+  padding: var(--space-3);
+}
+
+.sponsors__list--in-kind .sponsors__tile img {
+  height: calc(var(--logo-height) * 0.75);
+}
+
+.sponsors__tile--white-logo img {
+  filter: brightness(0);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sponsors__tile {
+    transition:
+      transform 0.25s ease-out,
+      box-shadow 0.25s ease-out;
+  }
+
+  .sponsors__tile:hover,
+  .sponsors__tile:focus-visible {
+    transform: translateY(-0.375rem);
+    box-shadow: 0 1.25rem 2rem rgb(0 0 0 / 0.35);
+  }
+}
