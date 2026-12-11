@@ -1,6 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { startRipple } from './ripple.js'
 import './Hero.css'
+
+// The title's letters are separate elements so they can roll in like a wave
+// (see Hero.css). Each word stays one unbreakable piece.
+const TITLE = 'Hack The Coast'
+const titleWords = TITLE.split(' ').map((word, i, words) => ({
+  word,
+  firstLetter: words.slice(0, i).join('').length,
+}))
 
 export default function Hero() {
   const heroRef = useRef(null)
@@ -10,11 +18,13 @@ export default function Hero() {
   useEffect(() => {
     // Motion-sensitive visitors keep the still painting.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    // The painting's horizon is 64% of the way down; the sea's own ripples
-    // start a little below it.
+    // The painting's horizon is row 729 of 1080, and the sun sits in the
+    // middle above it.
     return startRipple(canvasRef.current, heroRef.current, '/images/hero.jpg', {
+      waterFrom: 729 / 1080,
+      sunX: 0.5,
+      ambient: true,
       onReady: () => setRippleReady(true),
-      ambientFrom: 0.68,
     })
   }, [])
 
@@ -26,7 +36,20 @@ export default function Hero() {
         aria-hidden="true"
       />
       <div className="hero__text">
-        <h1 className="hero__title">Hack The Coast</h1>
+        <h1 className="hero__title" aria-label={TITLE}>
+          {titleWords.map(({ word, firstLetter }, w) => (
+            <Fragment key={word}>
+              {w > 0 && ' '}
+              <span className="hero__word" aria-hidden="true">
+                {[...word].map((letter, i) => (
+                  <span key={i} className="hero__letter" style={{ '--letter': firstLetter + i }}>
+                    {letter}
+                  </span>
+                ))}
+              </span>
+            </Fragment>
+          ))}
+        </h1>
         <p className="hero__presenter">UBC’s Science Undergraduate Society presents</p>
         <p className="hero__date">February 27-28, 2027</p>
       </div>

@@ -55,6 +55,20 @@
   }
 }
 
+/* They puff up a little under the mouse, with `scale`, which none of their
+   animations use. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .team__seal,
+  .team__orca {
+    transition: scale 0.3s ease-out;
+  }
+
+  .team__seal:hover,
+  .team__orca:hover {
+    scale: 1.08;
+  }
+}
+
 @keyframes mascot-sway {
   from {
     rotate: -2deg;
