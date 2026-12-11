@@ -1,9 +1,56 @@
+/* Sizes are from the 1440 px design frame; they shrink on smaller screens and
+   stop growing at the design size. */
 .expect {
-  margin-top: var(--space-7);
+  /* Navy brightening to a blue glow behind the heading, then fading back down.
+     It ends on #053f63, where the FAQ's background picks it up. */
+  background: linear-gradient(var(--color-navy) 5.56vw, #036189 27.08vw, #053f63);
+  padding-top: clamp(5rem, 19.01vw, 17.1125rem); /* 274px */
+  text-align: center;
 }
 
-/* The image's top and bottom edges are the page navy, so it blends in. */
+.expect__heading {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.33vw, 3rem); /* 48px */
+  font-weight: 700;
+  line-height: 1;
+}
+
+.expect__intro {
+  margin-top: clamp(1rem, 2.01vw, 1.8125rem); /* 29px */
+  padding-inline: var(--space-4);
+  font-size: clamp(1.125rem, 1.94vw, 1.75rem); /* 28px */
+  font-weight: 500;
+  line-height: 1.2143; /* 34px */
+}
+
 .expect__map {
+  position: relative;
+  margin-top: clamp(0.75rem, 1.6vw, 1.4375rem); /* 23px */
+}
+
+/* A transparent cut-out, so the gradient shows around it. */
+.expect__map-art {
   width: 100%;
   height: auto;
+}
+
+.expect__stop {
+  position: absolute;
+  height: auto;
+}
+
+/* Once the map has risen into view, the stops light up one by one along the
+   trail: each swells with a glow, then settles back onto its painted circle. */
+@media (prefers-reduced-motion: no-preference) {
+  .expect__map.is-revealed .expect__stop {
+    animation: stop-light 0.8s ease-in-out;
+    animation-delay: calc(0.7s + var(--stop-order) * 0.4s);
+  }
+}
+
+@keyframes stop-light {
+  45% {
+    scale: 1.2;
+    filter: drop-shadow(0 0 0.75rem #fff1d6) brightness(1.06);
+  }
 }

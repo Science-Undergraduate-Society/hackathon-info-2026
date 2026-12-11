@@ -1,0 +1,44 @@
+/* Bottom right rather than the 2026 site's bottom centre, where it covered
+   the middle of the text on phones. */
+.back-to-top {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-cream);
+  box-shadow: 0 0.5rem 1.25rem rgb(8 23 54 / 0.4);
+  color: var(--color-navy);
+}
+
+.back-to-top svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .back-to-top {
+    animation: back-to-top-in 0.3s ease-out;
+    transition: translate 0.2s ease-out;
+  }
+
+  .back-to-top:hover,
+  .back-to-top:focus-visible {
+    translate: 0 -0.25rem;
+  }
+}
+
+@keyframes back-to-top-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}

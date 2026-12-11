@@ -8,8 +8,8 @@ export default function FAQ() {
 
   return (
     <section id="faq" className="faq">
-      <h2 className="faq__heading">FAQ</h2>
-      <ul className="faq__list">
+      <h2 className="faq__heading" data-reveal>FAQ</h2>
+      <ul className="faq__list" data-reveal>
         {faq.map((item, i) => {
           const isOpen = openIndex === i
           return (

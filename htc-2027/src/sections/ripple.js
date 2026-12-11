@@ -14,6 +14,9 @@ const DROP_STRENGTH = 0.6 // depth of that dip
 const REFRACTION = 0.03 // how far the image shifts per unit of slope (in UV)
 const SHADING = 0.12 // how much slopes facing the light brighten (and others darken)
 const IDLE_FRAMES = 240 // frames to keep simulating after the last drop
+const AMBIENT_RADIUS = 5 // the water's own drops: wider and gentler than the pointer's
+const AMBIENT_STRENGTH = 0.6
+const AMBIENT_GAP_MS = [700, 1800] // random pause between them
 
 const VERTEX_SHADER = `
 attribute vec2 aPos;
@@ -75,11 +78,15 @@ function makeTexture(gl, unit) {
 
 /**
  * Draws `imageSrc` into `canvas` (cropped like `background-size: cover`) and
- * ripples it when the pointer moves over `target`. Calls `onReady` once the
- * first frame is drawn. Returns a cleanup function. Does nothing if WebGL is
- * unavailable, so the caller should keep a plain background underneath.
+ * ripples it when the pointer moves over `target`. Options:
+ * - onReady: called once the first frame is drawn.
+ * - ambientFrom: if set, the water also ripples on its own, with soft drops
+ *   falling at random below this fraction of the canvas height (so they land
+ *   on the sea, not the sky), while the canvas is on screen.
+ * Returns a cleanup function. Does nothing if WebGL is unavailable, so the
+ * caller should keep a plain background underneath.
  */
-export function startRipple(canvas, target, imageSrc, onReady) {
+export function startRipple(canvas, target, imageSrc, { onReady, ambientFrom } = {}) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false })
   if (!gl) return () => {}
 
@@ -179,11 +186,11 @@ export function startRipple(canvas, target, imageSrc, onReady) {
     }
   }
 
-  function drop(cx, cy) {
-    for (let y = Math.max(1, cy - DROP_RADIUS); y <= Math.min(rows - 2, cy + DROP_RADIUS); y++) {
-      for (let x = Math.max(1, cx - DROP_RADIUS); x <= Math.min(cols - 2, cx + DROP_RADIUS); x++) {
-        const d = Math.hypot(x - cx, y - cy) / DROP_RADIUS
-        if (d < 1) current[y * cols + x] -= DROP_STRENGTH * (0.5 + 0.5 * Math.cos(d * Math.PI))
+  function drop(cx, cy, strength = DROP_STRENGTH, radius = DROP_RADIUS) {
+    for (let y = Math.max(1, cy - radius); y <= Math.min(rows - 2, cy + radius); y++) {
+      for (let x = Math.max(1, cx - radius); x <= Math.min(cols - 2, cx + radius); x++) {
+        const d = Math.hypot(x - cx, y - cy) / radius
+        if (d < 1) current[y * cols + x] -= strength * (0.5 + 0.5 * Math.cos(d * Math.PI))
       }
     }
     idle = IDLE_FRAMES
@@ -216,8 +223,30 @@ export function startRipple(canvas, target, imageSrc, onReady) {
   observer.observe(canvas)
   target.addEventListener('pointermove', onPointerMove)
 
+  // Ambient drops. They only fall while the canvas is on screen and the tab
+  // is visible, so the simulation sleeps the rest of the time.
+  let onScreen = false
+  let ambientTimer = 0
+  const visibility = new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting
+  })
+  function ambientDrop() {
+    const [min, max] = AMBIENT_GAP_MS
+    ambientTimer = setTimeout(ambientDrop, min + Math.random() * (max - min))
+    if (!onScreen || document.hidden || !image || !cols) return
+    const cx = 1 + Math.floor(Math.random() * (cols - 2))
+    const cy = Math.floor(rows * (ambientFrom + Math.random() * (1 - ambientFrom)))
+    drop(cx, Math.min(cy, rows - 2), AMBIENT_STRENGTH, AMBIENT_RADIUS)
+  }
+  if (ambientFrom != null) {
+    visibility.observe(canvas)
+    ambientDrop()
+  }
+
   return () => {
     cancelAnimationFrame(frame)
+    clearTimeout(ambientTimer)
+    visibility.disconnect()
     observer.disconnect()
     target.removeEventListener('pointermove', onPointerMove)
     img.onload = null

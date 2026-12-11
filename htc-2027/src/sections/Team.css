@@ -1,20 +1,103 @@
 .team {
+  position: relative; /* anchors the seal and orca */
   margin-top: var(--space-7);
 }
 
-/* The reef image stops just above the clams; fade its bottom edge into the
-   page navy so no hard line shows between the clams. */
+/* The reef painting fades to the page navy at both edges. */
 .team__reef {
   width: 100%;
   height: auto;
-  mask-image: linear-gradient(to bottom, #000 88%, transparent);
+}
+
+/* Mascots in the open water above the reef. The painting spans the page
+   width, so vw units keep them in the same spot on it: the seal dives
+   toward the left reef, the orca leaps up on the right. */
+.team__seal,
+.team__orca {
+  position: absolute;
+  height: auto;
+}
+
+.team__seal {
+  top: 11.8vw;
+  left: 10.4vw;
+  width: 19.44vw; /* 280px at 1440 */
+}
+
+.team__orca {
+  top: 7.6vw;
+  right: 16vw;
+  width: 14.58vw; /* 210px at 1440 */
+}
+
+/* Both sway as they swim. With scroll-driven animations they also move
+   along their bodies as the page scrolls, the seal down and the orca up. */
+@media (prefers-reduced-motion: no-preference) {
+  .team__seal,
+  .team__orca {
+    animation: mascot-sway 3.5s ease-in-out infinite alternate;
+  }
+
+  @supports (animation-timeline: view()) {
+    .team__seal {
+      animation:
+        mascot-sway 3.5s ease-in-out infinite alternate,
+        seal-dive linear both;
+      animation-timeline: auto, view();
+    }
+
+    .team__orca {
+      animation:
+        mascot-sway 3.5s ease-in-out infinite alternate,
+        orca-leap linear both;
+      animation-timeline: auto, view();
+    }
+  }
+}
+
+@keyframes mascot-sway {
+  from {
+    rotate: -2deg;
+  }
+
+  to {
+    rotate: 2deg;
+  }
+}
+
+@keyframes seal-dive {
+  from {
+    translate: 2vw -3vw;
+  }
+
+  to {
+    translate: -2vw 3vw;
+  }
+}
+
+@keyframes orca-leap {
+  from {
+    translate: 2vw 5vw;
+  }
+
+  to {
+    translate: -1vw -3vw;
+  }
 }
 
 .team__row {
-  /* Clams are 308px wide with 23px between them in the 1440 px design. */
+  /* Clams are 308px wide with 23px between them in the 1440 px design, and
+     sit 89px below the reef. */
   --clam-width: clamp(10rem, 21.39vw, 19.25rem);
+  /* 0.5rem of the gap is padding instead of margin: headroom for the hover
+     bob, which overflow: hidden would otherwise clip. */
+  margin-top: calc(clamp(2rem, 6.18vw, 5.5625rem) - 0.5rem);
   overflow: hidden;
+  padding-top: 0.5rem;
   padding-bottom: 3.5rem; /* room for the caption under a clam */
+  /* The navbar's Team link lands here, on the clams, with some reef above
+     them; the section's top is a whole reef painting higher. */
+  scroll-margin-top: 30vh;
 }
 
 .team__track {
@@ -82,6 +165,18 @@
 .clam:hover .clam__caption,
 .clam:focus-visible .clam__caption {
   opacity: 1;
+}
+
+/* A hovered clam bobs up out of the row. */
+@media (prefers-reduced-motion: no-preference) {
+  .clam {
+    transition: translate 0.3s ease-out;
+  }
+
+  .clam:hover,
+  .clam:focus-visible {
+    translate: 0 -0.5rem;
+  }
 }
 
 /* No scrolling for people who ask for less motion: show one copy of the

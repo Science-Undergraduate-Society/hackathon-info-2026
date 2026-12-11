@@ -10,9 +10,12 @@ export default function Hero() {
   useEffect(() => {
     // Motion-sensitive visitors keep the still painting.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    return startRipple(canvasRef.current, heroRef.current, '/images/hero.jpg', () =>
-      setRippleReady(true),
-    )
+    // The painting's horizon is 64% of the way down; the sea's own ripples
+    // start a little below it.
+    return startRipple(canvasRef.current, heroRef.current, '/images/hero.jpg', {
+      onReady: () => setRippleReady(true),
+      ambientFrom: 0.68,
+    })
   }, [])
 
   return (
@@ -22,9 +25,11 @@ export default function Hero() {
         className={`hero__ripple${rippleReady ? ' hero__ripple--ready' : ''}`}
         aria-hidden="true"
       />
-      <p className="hero__presenter">UBC’s Science Undergraduate Society presents</p>
-      <h1 className="hero__title">Hack The Coast</h1>
-      <p className="hero__date">February 27-28, 2027</p>
+      <div className="hero__text">
+        <h1 className="hero__title">Hack The Coast</h1>
+        <p className="hero__presenter">UBC’s Science Undergraduate Society presents</p>
+        <p className="hero__date">February 27-28, 2027</p>
+      </div>
     </section>
   )
 }

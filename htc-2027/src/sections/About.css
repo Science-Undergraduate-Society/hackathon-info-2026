@@ -1,0 +1,306 @@
+/* Sizes are from the 1440 px design frame; they shrink on smaller screens and
+   stop growing at the design size. The design's gaps between blocks are not
+   all equal; these copy them. Browsers draw Figtree about 1% narrower than
+   Figma does, so text widths are 1% under the design's to wrap the same. */
+.about {
+  /* Flat teal under the hero, darkening down to the canyon painting, whose top
+     edge is the gradient's last colour. 64.58vw is the canyon's height
+     (1440 x 930 image at full width). */
+  background:
+    url('/images/canyon.jpg') bottom / 100% auto no-repeat,
+    linear-gradient(#14aabf 37.5rem, #0687ad calc(100% - 64.58vw));
+  padding: clamp(5rem, 17.64vw, 15.875rem) var(--space-4) 20.83vw; /* 254px */
+  font-size: clamp(1.125rem, 1.94vw, 1.75rem); /* 28px */
+  font-weight: 500;
+  line-height: 1.2143; /* 34px */
+  text-align: center;
+  position: relative; /* anchors the jellyfish */
+}
+
+.about__heading {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.33vw, 3rem); /* 48px */
+  font-weight: 700;
+  line-height: 1;
+}
+
+.about p + p {
+  margin-top: 1.2143em; /* one blank line */
+}
+
+/* Off-centre to the right in the design. */
+.about__dive {
+  position: relative; /* anchors the otter */
+  max-width: 57.625rem; /* 922px */
+  margin-left: auto;
+  margin-right: clamp(0rem, 5.14vw, 4.625rem); /* 74px */
+}
+
+.about__dive .about__heading {
+  margin-bottom: clamp(1.5rem, 4.1vw, 3.6875rem); /* 59px */
+}
+
+/* Text on the left, coral bleeding off the right edge of the page. */
+.about__what {
+  position: relative;
+  margin: clamp(5rem, 17.57vw, 15.8125rem) calc(-1 * var(--space-4)) 0; /* 253px */
+}
+
+.about__what-text {
+  max-width: 61.25rem; /* 980px */
+  margin-left: clamp(var(--space-4), 3.89vw, 3.5rem); /* 56px */
+  margin-right: 28vw; /* clears the coral */
+}
+
+.about__what .about__heading {
+  margin-bottom: clamp(1.25rem, 2.29vw, 2.0625rem); /* 33px */
+}
+
+.about__coral {
+  position: absolute;
+  top: clamp(-2.925rem, -3.25vw, 0rem); /* starts 47px above the heading */
+  right: 0;
+  width: min(26.39vw, 23.75rem); /* 380px */
+  height: auto;
+}
+
+.about__who {
+  --gap-above: clamp(6rem, 22.92vw, 20.625rem); /* 330px */
+  position: relative; /* anchors the turtle */
+  max-width: 73.5rem; /* 1176px */
+  margin: var(--gap-above) auto 0;
+}
+
+.about__who .about__heading {
+  margin-bottom: clamp(1.5rem, 3.13vw, 2.8125rem); /* 45px */
+}
+
+.about__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: clamp(1rem, 2.15vw, 1.9375rem); /* 31px */
+  max-width: 72.6875rem; /* 1163px */
+  margin: clamp(2.5rem, 6.47vw, 5.825rem) auto 0; /* 93px */
+  text-align: left;
+}
+
+/* The card fills its grid cell, so cards in a row stay the same height. */
+.about__cards > li {
+  display: flex;
+}
+
+.card {
+  flex: 1;
+  padding: 1.625rem 1.25rem 1rem 1.625rem; /* 26px, 20px on the right */
+  border-radius: 1.25rem;
+  background: var(--color-pink);
+  color: var(--color-grape);
+}
+
+/* Icons are shown at their exported size. */
+.card__header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem; /* 24px */
+  min-height: 4.75rem; /* 76px */
+}
+
+.card__icon {
+  flex: none;
+}
+
+.card__title {
+  font-size: clamp(1.375rem, 1.94vw, 1.75rem); /* 28px */
+  font-weight: 500;
+  line-height: 1.2143; /* 34px */
+}
+
+.card__text {
+  margin-top: 0.6875rem; /* 11px */
+  font-size: clamp(1rem, 1.39vw, 1.25rem); /* 20px */
+  font-weight: 400;
+  line-height: 1.6; /* 32px */
+}
+
+/* Hovered cards lift and tilt toward the pointer (see tilt() in About.jsx),
+   and their icon bobs. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card {
+    transition:
+      transform 0.25s ease-out,
+      box-shadow 0.25s ease-out;
+  }
+
+  .card:hover {
+    transform: perspective(50rem) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+      translateY(-0.375rem);
+    box-shadow: 0 1.25rem 2rem rgb(8 23 54 / 0.35);
+  }
+
+  .card:hover .card__icon {
+    animation: icon-bob 0.6s ease-in-out;
+  }
+}
+
+@keyframes icon-bob {
+  40% {
+    translate: 0 -0.375rem;
+    rotate: -6deg;
+  }
+}
+
+/* The coral sways like it's under water. It skews rather than rotates: with
+   the origin on the page edge, the edge where the art is cut off never moves,
+   so the cut never shows. */
+@media (prefers-reduced-motion: no-preference) {
+  .about__coral {
+    transform-origin: 100% 50%;
+    animation: coral-sway 5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes coral-sway {
+  from {
+    transform: skewY(-2.5deg);
+  }
+
+  to {
+    transform: skewY(2.5deg);
+  }
+}
+
+/* Sea-creature mascots, in spaces the design leaves empty; none of them
+   moves the designed text. The otter fills the gap left of the off-centre
+   "Dive into" block. Under 80rem that gap gets too narrow, so the otter
+   drops below the block's text instead. */
+.about__otter {
+  width: min(60vw, 18rem);
+  height: auto;
+  margin: var(--space-5) auto 0;
+}
+
+@media (min-width: 80rem) {
+  .about__otter {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: calc(100% + 2rem);
+    /* The gap (page width less the section's 1.5rem padding on each side,
+       the block's right margin and the block) less 2rem on each side, up
+       to 330px. */
+    width: min(20.625rem, 100vw - 3rem - 5.14vw - 57.625rem - 4rem);
+    margin: auto 0; /* centres it beside the text */
+  }
+}
+
+/* The turtle swims in the middle of the gap above "Who is Hack the Coast
+   For?". */
+.about__turtle {
+  position: absolute;
+  top: calc(var(--gap-above) / -2);
+  left: 50%;
+  width: clamp(6.25rem, 17.36vw, 15.625rem); /* 250px */
+  height: auto;
+  transform: translate(-50%, -50%);
+  /* After that transform, the box's top-left corner is the turtle's middle,
+     so the paddle rotates it in place rather than swinging it. */
+  transform-origin: 0 0;
+}
+
+/* The jellyfish drifts over the dark canyon wall at the bottom right, half
+   out of the section into the deep water below. vw units keep it on the
+   canyon painting, which scales with the page width. */
+.about__jellyfish {
+  position: absolute;
+  right: 8vw;
+  bottom: -7.8vw;
+  width: 12.5vw; /* 180px at 1440 */
+  height: auto;
+}
+
+/* The otter bobs on the water, the jellyfish squeezes its bell and pushes
+   itself up, and the turtle paddles. With scroll-driven animations the
+   turtle also swims across the gap, right to left, as the page scrolls. */
+@media (prefers-reduced-motion: no-preference) {
+  .about__otter {
+    animation: otter-float 6s ease-in-out infinite;
+  }
+
+  .about__jellyfish {
+    transform-origin: 50% 20%;
+    animation: jellyfish-swim 4.5s ease-in-out infinite;
+  }
+
+  .about__turtle {
+    animation: turtle-paddle 2.4s ease-in-out infinite alternate;
+  }
+
+  @supports (animation-timeline: view()) {
+    .about__turtle {
+      animation:
+        turtle-paddle 2.4s ease-in-out infinite alternate,
+        turtle-swim linear both;
+      animation-timeline: auto, view();
+    }
+  }
+}
+
+@keyframes otter-float {
+  50% {
+    transform: translateY(-0.75rem) rotate(-3deg);
+  }
+}
+
+@keyframes jellyfish-swim {
+  25% {
+    transform: translateY(0.375rem) scale(1.05, 0.93);
+  }
+
+  55% {
+    transform: translateY(-1.25rem) scale(0.97, 1.04);
+  }
+}
+
+@keyframes turtle-paddle {
+  from {
+    rotate: -3deg;
+  }
+
+  to {
+    rotate: 3deg;
+  }
+}
+
+@keyframes turtle-swim {
+  from {
+    translate: 32vw;
+  }
+
+  to {
+    translate: -32vw;
+  }
+}
+
+/* The design's card height, once cards sit side by side (2 x 20rem + gap). */
+@media (min-width: 42rem) {
+  .card {
+    min-height: 16.0625rem; /* 257px */
+  }
+}
+
+/* Narrow screens: centre the blocks and put the coral under its text. */
+@media (max-width: 56rem) {
+  .about__dive {
+    margin-inline: auto;
+  }
+
+  .about__what-text {
+    margin-inline: var(--space-4);
+  }
+
+  .about__coral {
+    position: static;
+    width: 40vw;
+    margin: var(--space-4) 0 0 auto;
+  }
+}
