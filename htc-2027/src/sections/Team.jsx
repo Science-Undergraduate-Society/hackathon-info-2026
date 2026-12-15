@@ -11,7 +11,15 @@ export default function Team() {
       <img className="team__reef" src="/images/reef.jpg" width="1440" height="1030" loading="lazy" alt="" />
       <img className="team__seal" src="/images/mascot-seal.png" width="560" height="491" loading="lazy" alt="" />
       <img className="team__orca" src="/images/mascot-orca.png" width="420" height="540" loading="lazy" alt="" />
-      <div id="team" className="team__row">
+      <div id="team" className="team__intro">
+        <h2 className="team__heading" data-reveal>
+          Meet the Team
+        </h2>
+        <p className="team__text" data-reveal>
+          These are the organizers behind the hackathon!
+        </p>
+      </div>
+      <div className="team__row">
         <ul className="team__track" style={{ '--count': team.length }}>
           {clams.map((member, i) => {
             const isCopy = i >= team.length

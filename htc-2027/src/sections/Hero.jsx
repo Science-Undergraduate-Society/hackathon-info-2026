@@ -36,6 +36,8 @@ export default function Hero() {
         aria-hidden="true"
       />
       <div className="hero__text">
+        {/* The Hack the Coast logo; the title next to it already names it. */}
+        <span className="hero__logo" aria-hidden="true" />
         <h1 className="hero__title" aria-label={TITLE}>
           {titleWords.map(({ word, firstLetter }, w) => (
             <Fragment key={word}>
