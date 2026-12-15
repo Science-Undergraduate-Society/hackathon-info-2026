@@ -1,9 +1,11 @@
 /* Sizes are from the 1440 px design frame; they shrink on smaller screens and
    stop growing at the design size. */
 .faq {
-  /* Carries on the What to Expect gradient down to the page navy. */
-  background: linear-gradient(#053f63, var(--color-navy) 68.125rem);
-  padding: var(--space-7) var(--space-4) 0;
+  /* Carries on from the Schedule and darkens a touch into the colour the
+     reef painting starts on. The bottom padding is the space above the
+     reef, so that space is this colour too rather than the page navy. */
+  background: linear-gradient(#053f63, #05395c 68.125rem);
+  padding: var(--space-7) var(--space-4);
 }
 
 .faq__heading {

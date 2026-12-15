@@ -1,9 +1,10 @@
 /* Sizes are from the 1440 px design frame; they shrink on smaller screens and
    stop growing at the design size. */
 .expect {
-  /* Navy brightening to a blue glow behind the heading, then fading back down.
-     It ends on #053f63, where the FAQ's background picks it up. */
-  background: linear-gradient(var(--color-navy) 5.56vw, #036189 27.08vw, #053f63);
+  /* Carries on from the colour the canyon painting ends on and settles into
+     #053f63, where the Schedule and FAQ pick it up. It never gets lighter,
+     so the water only darkens on the way down the page. */
+  background: linear-gradient(#084063, #053f63 27.08vw);
   padding-top: clamp(5rem, 19.01vw, 17.1125rem); /* 274px */
   text-align: center;
 }
@@ -45,6 +46,21 @@
   .expect__map.is-revealed .expect__stop {
     animation: stop-light 0.8s ease-in-out;
     animation-delay: calc(0.7s + var(--stop-order) * 0.4s);
+  }
+}
+
+/* Each stop also grows and glows under the mouse, like when it lights up.
+   It springs a little past its size, then settles. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .expect__stop {
+    transition:
+      scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+      filter 0.35s ease-out;
+  }
+
+  .expect__stop:hover {
+    scale: 1.15;
+    filter: drop-shadow(0 0 0.75rem #fff1d6) brightness(1.06);
   }
 }
 

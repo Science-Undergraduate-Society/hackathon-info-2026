@@ -278,9 +278,11 @@
    For?". */
 .about__turtle {
   position: absolute;
-  top: calc(var(--gap-above) / -2);
+  /* A little below the middle of the gap on wider screens, so it passes
+     under the coral as it starts its swim. */
+  top: calc(var(--gap-above) / -2 + clamp(0rem, 4.5vw - 1rem, 3.5rem));
   left: 50%;
-  width: clamp(6.25rem, 17.36vw, 15.625rem); /* 250px */
+  width: clamp(6.25rem, 23.61vw, 21.25rem); /* 340px */
   height: auto;
   transform: translate(-50%, -50%);
   /* After that transform, the box's top-left corner is the turtle's middle,
@@ -288,14 +290,14 @@
   transform-origin: 0 0;
 }
 
-/* The jellyfish drifts over the dark canyon wall at the bottom right, half
-   out of the section into the deep water below. vw units keep it on the
-   canyon painting, which scales with the page width. */
+/* The jellyfish drifts over the canyon wall at the bottom right, half out
+   of the section into the deep water below. vw units keep it on the canyon
+   painting, which scales with the page width. */
 .about__jellyfish {
   position: absolute;
   right: 8vw;
-  bottom: -7.8vw;
-  width: 12.5vw; /* 180px at 1440 */
+  bottom: -11.27vw; /* half its height */
+  width: 18.06vw; /* 260px at 1440 */
   height: auto;
 }
 

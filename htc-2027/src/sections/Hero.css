@@ -36,6 +36,23 @@
   position: relative;
 }
 
+/* The Hack the Coast logo, in the title's colour, centred in the sky
+   between the navbar and the title (whose top is 28.3cqh down), so it fits
+   at every screen size. The image is only a mask: the colour comes from
+   the text. */
+.hero__logo {
+  --room: calc(28.3cqh - var(--nav-height));
+  --size: min(var(--room) * 0.7, 9rem);
+  position: absolute;
+  top: calc(var(--nav-height) + (var(--room) - var(--size)) / 2);
+  left: 50%;
+  width: var(--size);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  background: currentColor;
+  mask: url('/images/htc-logo.png') center / contain no-repeat;
+}
+
 .hero__title {
   padding-top: 28.3cqh;
   font-family: var(--font-heading);
@@ -81,12 +98,33 @@
     animation: hero-rise 0.9s ease-out both;
   }
 
+  /* The logo spins up into place as the letters roll in. */
+  .hero__logo {
+    animation: hero-logo-in 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    transition:
+      scale 0.3s ease-out,
+      rotate 0.3s ease-out;
+  }
+
+  /* Under the mouse it grows and tilts, as on the 2026 site. */
+  .hero__logo:hover {
+    scale: 1.1;
+    rotate: 6deg;
+  }
+
   .hero__presenter {
     animation-delay: 0.55s;
   }
 
   .hero__date {
     animation-delay: 0.7s;
+  }
+}
+
+@keyframes hero-logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5) rotate(-30deg);
   }
 }
 
