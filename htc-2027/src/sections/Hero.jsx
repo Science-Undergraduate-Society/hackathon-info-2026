@@ -12,7 +12,11 @@ const titleLetters = TITLE.split(' ').map((word, w, words) => {
       {w > 0 && ' '}
       <span className="hero__word">
         {[...word].map((letter, i) => (
-          <span key={i} className="hero__letter" style={{ '--letter': firstLetter + i }}>
+          <span
+            key={i}
+            className={letter === 's' ? 'hero__letter hero__letter--s' : 'hero__letter'}
+            style={{ '--letter': firstLetter + i }}
+          >
             {letter}
           </span>
         ))}

@@ -63,12 +63,16 @@
   text-transform: uppercase;
 }
 
-/* Each copy grows by --r in every direction with round corners: a ring of
-   16 sharp shadows of its letters, --r out at every 22.5 degrees. (A text
-   stroke would be one line, but browsers draw its corners square.) */
 .hero__title-outline,
 .hero__title-fill {
   grid-area: 1 / 1;
+}
+
+/* Each letter grows by --r in every direction with round corners: a ring of
+   16 sharp shadows of it, --r out at every 22.5 degrees. (A text stroke
+   would be one line, but browsers draw its corners square.) --r is worked
+   out on each letter, so one letter can have its own --fat. */
+.hero__letter {
   text-shadow:
     var(--r) 0 var(--c),
     calc(var(--r) * 0.924) calc(var(--r) * 0.383) var(--c),
@@ -88,8 +92,22 @@
     calc(var(--r) * 0.924) calc(var(--r) * -0.383) var(--c);
 }
 
-.hero__title-outline {
+.hero__title-outline .hero__letter {
   --r: calc(var(--fat) + var(--line));
+}
+
+.hero__title-fill .hero__letter {
+  --r: var(--fat);
+}
+
+/* Fredoka's S curls in tightly, so the white ring nearly closed its two
+   gaps and left two thin navy slivers inside the letter. A little more
+   white closes them, as it already closes the A's hole. */
+.hero__letter--s {
+  --fat: 0.055em;
+}
+
+.hero__title-outline {
   --c: var(--outline);
   color: var(--outline);
   filter: drop-shadow(0 0.05em 0.04em rgb(63 79 124 / 0.7));
@@ -98,7 +116,6 @@
 /* `filter` lifts the outline copy above plain content, so the fill is
    lifted higher. */
 .hero__title-fill {
-  --r: var(--fat);
   --c: var(--color-white);
   position: relative;
   z-index: 1;
