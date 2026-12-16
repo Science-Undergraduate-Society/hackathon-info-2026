@@ -2,7 +2,10 @@
 // their own, a trail follows the mouse, and a click or tap lets out a burst.
 // They live on one fixed canvas over the page that ignores the pointer, are
 // placed in page coordinates (so they scroll with the water), and pop with a
-// little ring when they reach the surface: the bottom edge of `surface`.
+// little ring when they reach the surface: the wave drawn by waterline.js,
+// which rolls along just above the bottom edge of `surface`.
+
+import { waveY } from './waterline.js'
 
 const MAX_BUBBLES = 70
 const AMBIENT_EVERY_MS = 700 // one new bubble rises from below the screen this often
@@ -16,7 +19,7 @@ export function startBubbles(canvas, surface) {
   let pops = []
   let width = 0
   let height = 0
-  let surfaceY = 0 // page y of the surface
+  let surfaceY = 0 // page y of the seam the surface rolls along
   let frame = 0
   let lastTime = 0
   let sinceAmbient = 0
@@ -81,10 +84,16 @@ export function startBubbles(canvas, surface) {
     }
     // Bubbles reaching the surface pop; ones that float off the top of the
     // screen are dropped.
+    const surfaceAt = (x) => surfaceY + waveY(x, time, width)
+    const popped = new Set()
     for (const b of bubbles) {
-      if (b.y - b.radius <= surfaceY) pops.push({ x: b.x + Math.sin(b.age * 2 + b.phase) * b.sway, radius: b.radius, age: 0 })
+      const x = b.x + Math.sin(b.age * 2 + b.phase) * b.sway
+      if (b.y - b.radius <= surfaceAt(x)) {
+        pops.push({ x, radius: b.radius, age: 0 })
+        popped.add(b)
+      }
     }
-    bubbles = bubbles.filter((b) => b.y - b.radius > surfaceY && b.y + b.radius > top - 20)
+    bubbles = bubbles.filter((b) => !popped.has(b) && b.y + b.radius > top - 20)
     for (const p of pops) p.age += dt * 1000
     pops = pops.filter((p) => p.age < POP_MS)
 
@@ -98,7 +107,7 @@ export function startBubbles(canvas, surface) {
       for (const p of pops) {
         const t = p.age / POP_MS
         ctx.beginPath()
-        ctx.ellipse(p.x, surfaceY - top, p.radius * (1 + t * 2.5), p.radius * (0.4 + t), 0, 0, Math.PI * 2)
+        ctx.ellipse(p.x, surfaceAt(p.x) - top, p.radius * (1 + t * 2.5), p.radius * (0.4 + t), 0, 0, Math.PI * 2)
         ctx.lineWidth = 1
         ctx.strokeStyle = `rgb(255 255 255 / ${0.6 * (1 - t)})`
         ctx.stroke()

@@ -1,7 +1,8 @@
 /* Sizes are from the 1440 px design frame; they shrink on smaller screens and
    stop growing at the design size. The design's gaps between blocks are not
-   all equal; these copy them. Browsers draw Figtree about 1% narrower than
-   Figma does, so text widths are 1% under the design's to wrap the same. */
+   all equal; these copy them. Text widths are 1% under the design's, which
+   made Figtree (the design's font) wrap as in Figma; the site's font is now
+   Fredoka, so lines break in different places. */
 .about {
   /* Flat teal under the hero, darkening down to the canyon painting, whose top
      edge is the gradient's last colour. 64.58vw is the canyon's height
@@ -11,7 +12,7 @@
     linear-gradient(#14aabf 37.5rem, #0687ad calc(100% - 64.58vw));
   padding: clamp(5rem, 17.64vw, 15.875rem) var(--space-4) 20.83vw; /* 254px */
   font-size: clamp(1.125rem, 1.94vw, 1.75rem); /* 28px */
-  font-weight: 500;
+  font-weight: 400; /* the design's 500 looks bold in Fredoka */
   line-height: 1.2143; /* 34px */
   text-align: center;
   position: relative; /* anchors the jellyfish */
@@ -20,7 +21,8 @@
 }
 
 /* Sunlight from the surface: soft beams fanning down from above the middle
-   of the page, fading out with depth. Two sets of beams sway at different
+   of the page, fading in just under the water's surface (see
+   Waterline.jsx) and out with depth. Two sets of beams sway at different
    speeds, so the light seems to shift like it does under real water. */
 .about::before,
 .about::after {
@@ -30,7 +32,7 @@
   z-index: -1;
   height: min(62.5rem, 95vw);
   transform-origin: 50% -40%; /* where the beams meet, above the page */
-  mask-image: linear-gradient(black, transparent);
+  mask-image: linear-gradient(transparent, black 1rem, transparent);
   pointer-events: none;
 }
 
@@ -102,7 +104,6 @@
   font-family: var(--font-heading);
   font-size: clamp(2rem, 3.33vw, 3rem); /* 48px */
   font-weight: 700;
-  line-height: 1;
 }
 
 .about p + p {
