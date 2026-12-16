@@ -8,12 +8,14 @@
   --color-pink: #de9fc9;
   --color-grape: #34144a;
   --color-white: #ffffff;
+  --color-outline: #1c367d; /* a deeper, bolder take on the card art's navy outline (#3f4f7c looked faded) */
   --color-bg: var(--color-navy);
   --color-text: var(--color-cream);
 
-  /* Fonts (Figtree is loaded in index.html) */
-  --font-heading: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Fonts (loaded in index.html). One rounded font for everything:
+     Fredoka, close to the round lettering on the Hack the Coast card art. */
+  --font-heading: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
 
   /* Type scale */

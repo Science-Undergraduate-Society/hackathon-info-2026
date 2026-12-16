@@ -13,18 +13,18 @@
   font-family: var(--font-heading);
   font-size: clamp(2rem, 3.33vw, 3rem); /* 48px */
   font-weight: 700;
-  line-height: 1;
 }
 
 .expect__intro {
   margin-top: clamp(1rem, 2.01vw, 1.8125rem); /* 29px */
   padding-inline: var(--space-4);
   font-size: clamp(1.125rem, 1.94vw, 1.75rem); /* 28px */
-  font-weight: 500;
+  font-weight: 400; /* the design's 500 looks bold in Fredoka */
   line-height: 1.2143; /* 34px */
 }
 
 .expect__map {
+  container-type: inline-size; /* the labels are sized to the map's width */
   position: relative;
   margin-top: clamp(0.75rem, 1.6vw, 1.4375rem); /* 23px */
 }
@@ -38,6 +38,19 @@
 .expect__stop {
   position: absolute;
   height: auto;
+}
+
+/* Brown ink like the design's labels, sized so they come out as big as the
+   design's on the 1440px map. Each is centred on its point; only the line
+   breaks written into a label (Prizes) wrap it. */
+.expect__label {
+  position: absolute;
+  translate: -50% -50%;
+  color: #6a3f25;
+  font-size: 1.944cqw; /* 28px */
+  font-weight: 500;
+  line-height: 1.15;
+  white-space: pre;
 }
 
 /* Once the map has risen into view, the stops light up one by one along the

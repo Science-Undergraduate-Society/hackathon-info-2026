@@ -12,13 +12,12 @@
   font-family: var(--font-heading);
   font-size: clamp(2rem, 3.33vw, 3rem); /* 48px */
   font-weight: 700;
-  line-height: 1;
 }
 
 .schedule__intro {
   margin-top: clamp(1rem, 2.01vw, 1.8125rem);
   font-size: clamp(1.125rem, 1.94vw, 1.75rem); /* 28px */
-  font-weight: 500;
+  font-weight: 400; /* the design's 500 looks bold in Fredoka */
   line-height: 1.2143;
 }
 
