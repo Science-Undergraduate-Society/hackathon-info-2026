@@ -118,7 +118,8 @@ void main() {
 
     float d1 = fbm(p1);
     float d2 = fbm(p2);
-    float litRim = clamp((d1 - fbm(p1 - vec2(0.0, 0.14))) * 2.2, 0.0, 1.0);
+    // Only sample the extra sunlit-rim fbm where a cloud is actually present.
+    float litRim = d1 > 0.36 ? clamp((d1 - fbm(p1 - vec2(0.0, 0.14))) * 2.2, 0.0, 1.0) : 0.0;
     float clouds = smoothstep(0.42, 0.72, d1) * 0.75 + smoothstep(0.46, 0.78, d2) * 0.45;
     clouds = clamp(clouds, 0.0, 1.0);
 
@@ -252,7 +253,14 @@ export function startRipple(
   let frame = 0
   let idle = 0
   let lastDrop = null
+  let heightDirty = false
+  let heightAllocated = false
+  let cachedRect = null
   const startTime = performance.now()
+
+  function invalidateRect() {
+    cachedRect = null
+  }
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -262,12 +270,15 @@ export function startRipple(
     canvas.width = Math.round(w * dpr)
     canvas.height = Math.round(h * dpr)
     gl.viewport(0, 0, canvas.width, canvas.height)
+    cachedRect = null
 
     cols = Math.ceil(w / CELL_PX)
     rows = Math.ceil(h / CELL_PX)
     current = new Float32Array(cols * rows)
     previous = new Float32Array(cols * rows)
     bytes = new Uint8Array(cols * rows).fill(128) // 128 = flat water
+    heightAllocated = false
+    heightDirty = true
     gl.uniform2f(uniform('uCell'), 1 / cols, 1 / rows)
 
     // Where the horizon and sun land on the canvas once the image is cropped.
@@ -324,13 +335,22 @@ export function startRipple(
       }
     }
     ;[current, previous] = [previous, current]
+    heightDirty = true
   }
 
   function draw() {
     if (!image || !bytes) return
     gl.uniform1f(uTime, (performance.now() - startTime) / 1000)
-    gl.activeTexture(gl.TEXTURE1)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, cols, rows, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, bytes)
+    if (heightDirty) {
+      gl.activeTexture(gl.TEXTURE1)
+      if (heightAllocated) {
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, cols, rows, gl.LUMINANCE, gl.UNSIGNED_BYTE, bytes)
+      } else {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, cols, rows, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, bytes)
+        heightAllocated = true
+      }
+      heightDirty = false
+    }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
 
@@ -350,6 +370,7 @@ export function startRipple(
         current.fill(0)
         previous.fill(0)
         bytes.fill(128)
+        heightDirty = true
       }
     }
     draw()
@@ -378,7 +399,7 @@ export function startRipple(
 
   function onPointerMove(event) {
     if (!image || !cols) return
-    const rect = canvas.getBoundingClientRect()
+    const rect = cachedRect || (cachedRect = canvas.getBoundingClientRect())
     const cx = Math.floor((event.clientX - rect.left) / CELL_PX)
     const cy = Math.floor((event.clientY - rect.top) / CELL_PX)
     if (cy < firstRow || cy > rows - 2) return // over the sky, or too far out
@@ -414,6 +435,7 @@ export function startRipple(
   })
   visibility.observe(canvas)
   document.addEventListener('visibilitychange', wake)
+  window.addEventListener('scroll', invalidateRect, { passive: true })
 
   // Ambient drops, at random spots on the water within reach of the waves.
   let ambientTimer = 0
@@ -435,6 +457,7 @@ export function startRipple(
     visibility.disconnect()
     observer.disconnect()
     document.removeEventListener('visibilitychange', wake)
+    window.removeEventListener('scroll', invalidateRect)
     target.removeEventListener('pointermove', onPointerMove)
     img.onload = null
     // Don't call loseContext() here: React StrictMode remounts on the same

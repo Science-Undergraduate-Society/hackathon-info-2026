@@ -30,6 +30,7 @@ export default function WhatToExpect() {
           width="1440"
           height="982"
           loading="lazy"
+          decoding="async"
           alt="A treasure map of the weekend"
         />
         {stops.map((stop, i) => (
@@ -38,6 +39,7 @@ export default function WhatToExpect() {
             className="expect__stop"
             src={`/images/stop-${stop.name}.png`}
             loading="lazy"
+            decoding="async"
             alt=""
             style={{
               left: `${stop.left}%`,

@@ -66,6 +66,8 @@ export function startBubbles(canvas, surface) {
   }
 
   function loop(time) {
+    frame = 0
+    if (document.hidden) return
     const dt = Math.min(0.05, (time - (lastTime || time)) / 1000)
     lastTime = time
     const top = window.scrollY
@@ -78,24 +80,29 @@ export function startBubbles(canvas, surface) {
       add(Math.random() * width, top + height + 10, 2 + Math.random() * 5, 40 + Math.random() * 50)
     }
 
-    for (const b of bubbles) {
+    // Update bubbles in place to avoid per-frame array/Set allocations.
+    const surfaceAt = (x) => surfaceY + waveY(x, time, width)
+    let write = 0
+    for (let i = 0; i < bubbles.length; i++) {
+      const b = bubbles[i]
       b.age += dt
       b.y -= b.speed * dt
-    }
-    // Bubbles reaching the surface pop; ones that float off the top of the
-    // screen are dropped.
-    const surfaceAt = (x) => surfaceY + waveY(x, time, width)
-    const popped = new Set()
-    for (const b of bubbles) {
       const x = b.x + Math.sin(b.age * 2 + b.phase) * b.sway
       if (b.y - b.radius <= surfaceAt(x)) {
         pops.push({ x, radius: b.radius, age: 0 })
-        popped.add(b)
+      } else if (b.y + b.radius > top - 20) {
+        bubbles[write++] = b
       }
     }
-    bubbles = bubbles.filter((b) => !popped.has(b) && b.y + b.radius > top - 20)
-    for (const p of pops) p.age += dt * 1000
-    pops = pops.filter((p) => p.age < POP_MS)
+    bubbles.length = write
+
+    let popWrite = 0
+    for (let i = 0; i < pops.length; i++) {
+      const p = pops[i]
+      p.age += dt * 1000
+      if (p.age < POP_MS) pops[popWrite++] = p
+    }
+    pops.length = popWrite
 
     if (bubbles.length || pops.length || drewLastFrame) {
       ctx.clearRect(0, 0, width, height)
@@ -115,6 +122,16 @@ export function startBubbles(canvas, surface) {
       drewLastFrame = bubbles.length > 0 || pops.length > 0
     }
     frame = requestAnimationFrame(loop)
+  }
+
+  function onVisibilityChange() {
+    if (document.hidden) {
+      cancelAnimationFrame(frame)
+      frame = 0
+      lastTime = 0
+    } else if (!frame) {
+      frame = requestAnimationFrame(loop)
+    }
   }
 
   function onPointerMove(event) {
@@ -141,6 +158,7 @@ export function startBubbles(canvas, surface) {
   observer.observe(surface)
   window.addEventListener('pointermove', onPointerMove, { passive: true })
   window.addEventListener('pointerdown', onPointerDown, { passive: true })
+  document.addEventListener('visibilitychange', onVisibilityChange)
   frame = requestAnimationFrame(loop)
 
   return () => {
@@ -149,5 +167,6 @@ export function startBubbles(canvas, surface) {
     window.removeEventListener('resize', resize)
     window.removeEventListener('pointermove', onPointerMove)
     window.removeEventListener('pointerdown', onPointerDown)
+    document.removeEventListener('visibilitychange', onVisibilityChange)
   }
 }

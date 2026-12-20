@@ -10,7 +10,7 @@ function SponsorTile({ sponsor }) {
       rel="noopener noreferrer"
       style={sponsor.height ? { '--logo-height': `${sponsor.height / 16}rem` } : undefined}
     >
-      <img src={sponsor.logo} alt={sponsor.name} loading="lazy" />
+      <img src={sponsor.logo} alt={sponsor.name} loading="lazy" decoding="async" />
     </a>
   )
 }
