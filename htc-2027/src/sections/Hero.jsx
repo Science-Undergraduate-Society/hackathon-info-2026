@@ -33,11 +33,12 @@ export default function Hero() {
   useEffect(() => {
     // Motion-sensitive visitors keep the still painting.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    // The painting's horizon is row 729 of 1080, and the sun sits in the
-    // middle above it.
+    // The painting's horizon is row 729 of 1080, and the sun sits centered
+    // just above it.
     return startRipple(canvasRef.current, heroRef.current, '/images/hero.jpg', {
       waterFrom: 729 / 1080,
       sunX: 0.5,
+      sunY: 0.592,
       ambient: true,
       onReady: () => setRippleReady(true),
     })

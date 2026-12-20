@@ -1,4 +1,5 @@
-// Water ripples and sun glitter on the sea of a painting, following the pointer.
+// Water ripples, sun glitter, and a gently moving sky on a painting,
+// following the pointer.
 //
 // The water's surface is a height grid simulated on the CPU (one cell per
 // CELL_PX CSS pixels). Each frame it is uploaded as a texture, and a WebGL
@@ -6,11 +7,13 @@
 // it look refracted. Simulating on the CPU keeps the WebGL side to one plain
 // shader, with no float textures that some phones don't support.
 //
-// Only the sea moves: nothing above the horizon is simulated or shifted, and
-// the pointer only makes drops on the water. The sea is drawn in perspective:
-// waves travel slower and drops are smaller the closer they are to the
-// horizon, and squashed top to bottom, so rings flatten into ellipses as they
-// head out to sea.
+// Only the sea ripples: nothing above the horizon is simulated or shifted,
+// and the pointer only makes drops on the water. Above the horizon, soft
+// cloud wisps drift slowly past and the sun's halo breathes gently in sync
+// with the glitter path. The sea is drawn in perspective: waves travel
+// slower and drops are smaller the closer they are to the horizon, and
+// squashed top to bottom, so rings flatten into ellipses as they head out
+// to sea.
 
 // Tuning: these are what make it gentle rather than dramatic.
 const CELL_PX = 3 // size of one simulation cell, in CSS pixels
@@ -48,6 +51,7 @@ uniform vec2 uCell;      // one simulation cell, in UV units
 uniform vec2 uCoverFrac; // part of the image that is visible (CSS "cover")
 uniform float uHorizon;  // the horizon's height on the canvas, in UV
 uniform float uSunX;     // the sun's position across the canvas, in UV
+uniform float uSunY;     // the sun's height on the canvas, in UV
 uniform float uAspect;   // canvas width over height
 uniform float uTime;     // seconds
 uniform float uRefraction;
@@ -75,12 +79,62 @@ float noise(vec2 p) {
   );
 }
 
+// Three soft octaves of noise normalized to 0..1 for painted cloud wisps.
+float fbm(vec2 p) {
+  float value = 0.0;
+  float amp = 0.52;
+  float total = 0.0;
+  for (int i = 0; i < 3; i++) {
+    value += amp * noise(p);
+    total += amp;
+    p = p * 2.05 + vec2(3.1, 1.7);
+    amp *= 0.48;
+  }
+  return value / total;
+}
+
 void main() {
+  // Calm ~7s breathing shared by the sun halo and the sea's glitter path.
+  float breath = 0.5 + 0.5 * sin(uTime * 0.9);
+
   // How near this point of the sea is: 0 on the horizon, 1 at the canvas
-  // bottom. Sky is below 0 and stays untouched.
+  // bottom. Sky is below 0 and doesn't ripple, only drifts and glows.
   float near = (vUv.y - uHorizon) / (1.0 - uHorizon);
   if (near <= 0.0) {
-    gl_FragColor = texture2D(uImage, 0.5 + (vUv - 0.5) * uCoverFrac);
+    vec4 sky = texture2D(uImage, 0.5 + (vUv - 0.5) * uCoverFrac);
+    float skyH = (uHorizon - vUv.y) / max(uHorizon, 0.001); // 0 horizon, 1 top
+    vec2 fromSun = vec2((vUv.x - uSunX) * uAspect, vUv.y - uSunY);
+    float sunDistSq = dot(fromSun, fromSun);
+    float warmth = exp(-sunDistSq * 3.8);
+
+    // Two parallax layers of soft airbrushed clouds stretched horizontally
+    // with a gentle warp so they read as coastal cirrus rather than bands.
+    vec2 warp = vec2(
+      noise(vec2(vUv.x * uAspect * 1.3 - uTime * 0.045, skyH * 2.4)),
+      noise(vec2(vUv.x * uAspect * 1.3 + 5.2, skyH * 2.4 + uTime * 0.025))
+    );
+    vec2 p1 = vec2((vUv.x - 0.5) * uAspect * 1.8 - uTime * 0.09, skyH * 4.4) + (warp - 0.5) * 0.65;
+    vec2 p2 = vec2((vUv.x - 0.5) * uAspect * 2.6 - uTime * 0.15 + 4.3, skyH * 6.5 + 1.8) + (warp - 0.5) * 0.35;
+
+    float d1 = fbm(p1);
+    float d2 = fbm(p2);
+    float litRim = clamp((d1 - fbm(p1 - vec2(0.0, 0.14))) * 2.2, 0.0, 1.0);
+    float clouds = smoothstep(0.42, 0.72, d1) * 0.75 + smoothstep(0.46, 0.78, d2) * 0.45;
+    clouds = clamp(clouds, 0.0, 1.0);
+
+    // Open up cleanly just above the horizon and soften under the navbar.
+    float envelope = smoothstep(0.05, 0.24, skyH) * (1.0 - 0.4 * smoothstep(0.84, 1.0, skyH));
+    vec3 coolCloud = vec3(0.95, 0.98, 1.0);
+    vec3 warmCloud = vec3(1.0, 0.89, 0.80);
+    vec3 cloudColor = mix(coolCloud, warmCloud, clamp(warmth * 0.85 + litRim * 0.45, 0.0, 1.0));
+    sky.rgb = mix(sky.rgb, cloudColor, clouds * envelope * (0.28 + 0.12 * warmth));
+
+    // Breathing cream core and wide peach atmospheric halo around the sun.
+    float haloR = mix(3.8, 2.5, breath);
+    sky.rgb += vec3(1.0, 0.95, 0.84) * exp(-sunDistSq * 22.0) * (0.04 + 0.09 * breath);
+    sky.rgb += vec3(1.0, 0.78, 0.66) * exp(-sunDistSq * haloR) * (0.03 + 0.11 * breath);
+
+    gl_FragColor = sky;
     return;
   }
   // Distant water shifts less, and fades to perfectly still at the horizon.
@@ -110,7 +164,8 @@ void main() {
   float path = exp(-pow((uv.x - uSunX) * uAspect / (0.04 + 0.2 * near), 2.0));
   // Out by the horizon the sparkles would be smaller than a pixel and
   // flicker as streaks, so they fade in a little nearer.
-  color.rgb += vec3(1.0, 0.96, 0.86) * sparkle * path * uGlitter * smoothstep(0.06, 0.16, near);
+  float glitter = uGlitter * (0.94 + 0.1 * breath);
+  color.rgb += vec3(1.0, 0.96, 0.86) * sparkle * path * glitter * smoothstep(0.06, 0.16, near);
   gl_FragColor = color;
 }`
 
@@ -142,14 +197,21 @@ function makeTexture(gl, unit) {
  * - waterFrom: where the sea starts, as a fraction of the image's height
  *   (its horizon). Required: nothing above it ever moves.
  * - sunX: where the sun is across the image, as a fraction of its width.
- *   The glitter path runs below it.
+ *   The glitter path runs below it and the sun halo breathes around it.
+ * - sunY: where the sun is down the image, as a fraction of its height.
+ *   Defaults slightly above the horizon.
  * - ambient: if true, the sea also ripples on its own, with soft drops at
  *   random spots, while the canvas is on screen.
  * - onReady: called once the first frame is drawn.
  * Returns a cleanup function. Does nothing if WebGL is unavailable, so the
  * caller should keep a plain background underneath.
  */
-export function startRipple(canvas, target, imageSrc, { waterFrom, sunX = 0.5, ambient = false, onReady } = {}) {
+export function startRipple(
+  canvas,
+  target,
+  imageSrc,
+  { waterFrom, sunX = 0.5, sunY = waterFrom - 0.083, ambient = false, onReady } = {},
+) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false })
   if (!gl) return () => {}
 
@@ -215,6 +277,7 @@ export function startRipple(canvas, target, imageSrc, { waterFrom, sunX = 0.5, a
     gl.uniform2f(uniform('uCoverFrac'), cover[0], cover[1])
     gl.uniform1f(uniform('uHorizon'), horizon)
     gl.uniform1f(uniform('uSunX'), 0.5 + (sunX - 0.5) / cover[0])
+    gl.uniform1f(uniform('uSunY'), 0.5 + (sunY - 0.5) / cover[1])
     gl.uniform1f(uniform('uAspect'), w / h)
 
     // Perspective on a flat sea: size across shrinks in step with the height
