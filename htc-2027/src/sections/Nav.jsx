@@ -19,6 +19,7 @@ export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeHref, setActiveHref] = useState(links[0].href)
   const scrolled = useScrolledPast(40)
+  const headerRef = useRef(null)
   const progressRef = useRef(null)
   const listRef = useRef(null)
   const linkRefs = useRef({})
@@ -29,8 +30,17 @@ export default function Nav() {
     const closeOnEscape = (event) => {
       if (event.key === 'Escape') setMenuOpen(false)
     }
+    const closeOnOutsideClick = (event) => {
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setMenuOpen(false)
+      }
+    }
     window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
+    document.addEventListener('pointerdown', closeOnOutsideClick)
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape)
+      document.removeEventListener('pointerdown', closeOnOutsideClick)
+    }
   }, [menuOpen])
 
   // Track scroll depth (written straight to the bar's transform so React never
@@ -117,7 +127,7 @@ export default function Nav() {
   }, [activeHref])
 
   return (
-    <header className={scrolled || menuOpen ? 'nav nav--solid' : 'nav'}>
+    <header ref={headerRef} className={scrolled || menuOpen ? 'nav nav--solid' : 'nav'}>
       <div className="nav__bar">
         {/* Links to the SUS website, as on the 2026 site. */}
         <a className="nav__logo" href="https://www.susubc.ca/" target="_blank" rel="noopener noreferrer">
