@@ -100,11 +100,14 @@
   --r: var(--fat);
 }
 
-/* Fredoka's S curls in tightly, so the white ring nearly closed its two
-   gaps and left two thin navy slivers inside the letter. A little more
-   white closes them, as it already closes the A's hole. */
+/* Fredoka's bold S curls in so tightly that the white ring pinches its two
+   curls shut, leaving thin navy slivers (or, with more white, a blob with
+   two cuts in it). A light S has wider curls: with more white round it to
+   match the other letters' thickness, they stay open as clean lines, even
+   on low-resolution screens. */
 .hero__letter--s {
-  --fat: 0.055em;
+  --fat: 0.07em;
+  font-weight: 350;
 }
 
 .hero__title-outline {
