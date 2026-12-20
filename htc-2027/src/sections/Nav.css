@@ -48,6 +48,35 @@
   background: rgb(255 222 177 / 0.2);
 }
 
+/* Narrow-screen dropdown highlight for the active section. */
+.nav__link[aria-current='location'] {
+  background: rgb(255 222 177 / 0.1);
+  box-shadow: inset 2px 0 var(--color-cream);
+}
+
+/* Sliding underline for the active desktop link; hidden in the dropdown. */
+.nav__indicator {
+  display: none;
+}
+
+/* Hairline scroll-depth bar along the bottom edge of the navbar. Stays hidden
+   over the top of the hero so the landing frame stays quiet. */
+.nav__progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgb(255 222 177 / 0.45), var(--color-cream));
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.nav--solid .nav__progress {
+  opacity: 1;
+}
+
 /* Narrow screens: a menu button that opens the links as a dropdown. */
 .nav__toggle {
   display: grid;
@@ -146,7 +175,7 @@
   .nav__links,
   .nav__links--open {
     display: flex;
-    position: static;
+    position: relative;
     gap: var(--space-2);
     padding: 0;
     background: none;
@@ -156,5 +185,38 @@
   .nav__links--open .nav__link {
     padding-block: var(--space-1);
     font-size: 0.9375rem;
+  }
+
+  .nav__link[aria-current='location'] {
+    box-shadow: none;
+  }
+
+  .nav__link[aria-current='location']:not(:hover, :focus-visible) {
+    background: none;
+  }
+
+  .nav__indicator {
+    display: block;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-cream);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .nav__indicator--ready {
+    opacity: 0.9;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nav__indicator {
+      transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s;
+    }
   }
 }
