@@ -58,8 +58,8 @@
   padding-top: 1.5cqh; /* the gap under the presenter line */
   font-family: var(--font-heading);
   font-size: 8.889cqh; /* 96px */
-  font-weight: 700; /* Fredoka's heaviest */
-  letter-spacing: 0.045em; /* keeps navy between the puffed-out letters */
+  font-weight: 700;
+  letter-spacing: 0.03em; /* keeps navy between the puffed-out letters */
   text-transform: uppercase;
 }
 
@@ -70,10 +70,9 @@
 
 /* Each letter grows by --r in every direction with round corners: a ring of
    16 sharp shadows of it, --r out at every 22.5 degrees. (A text stroke
-   would be one line, but browsers draw its corners square.) --r is worked
-   out on each letter, so one letter can have its own --fat. */
+   would be one line, but browsers draw its corners square.) */
 .hero__letter {
-  --ring:
+  text-shadow:
     var(--r) 0 var(--c),
     calc(var(--r) * 0.924) calc(var(--r) * 0.383) var(--c),
     calc(var(--r) * 0.707) calc(var(--r) * 0.707) var(--c),
@@ -90,7 +89,6 @@
     calc(var(--r) * 0.383) calc(var(--r) * -0.924) var(--c),
     calc(var(--r) * 0.707) calc(var(--r) * -0.707) var(--c),
     calc(var(--r) * 0.924) calc(var(--r) * -0.383) var(--c);
-  text-shadow: var(--ring);
 }
 
 .hero__title-outline .hero__letter {
@@ -99,48 +97,6 @@
 
 .hero__title-fill .hero__letter {
   --r: var(--fat);
-}
-
-/* Fredoka's bold S curls in so tightly that the white ring pinches its two
-   curls shut, cutting off bits of navy inside the letter. A lighter S has
-   wider curls, and more white round it keeps it as thick as the other
-   letters. Its navy line is a touch wider, enough to fill the curls, so
-   each curl shows as one solid navy line, like the card art's S, with no
-   sky inside. */
-.hero__letter--s {
-  --fat: 0.0615em;
-  --line: 0.05em;
-  font-weight: 435;
-  /* With this much white, 16 shadows leave the curl ends bumpy; 16 more,
-     halfway between them, make them smooth. */
-  text-shadow:
-    var(--ring),
-    calc(var(--r) * 0.981) calc(var(--r) * 0.195) var(--c),
-    calc(var(--r) * 0.831) calc(var(--r) * 0.556) var(--c),
-    calc(var(--r) * 0.556) calc(var(--r) * 0.831) var(--c),
-    calc(var(--r) * 0.195) calc(var(--r) * 0.981) var(--c),
-    calc(var(--r) * -0.195) calc(var(--r) * 0.981) var(--c),
-    calc(var(--r) * -0.556) calc(var(--r) * 0.831) var(--c),
-    calc(var(--r) * -0.831) calc(var(--r) * 0.556) var(--c),
-    calc(var(--r) * -0.981) calc(var(--r) * 0.195) var(--c),
-    calc(var(--r) * -0.981) calc(var(--r) * -0.195) var(--c),
-    calc(var(--r) * -0.831) calc(var(--r) * -0.556) var(--c),
-    calc(var(--r) * -0.556) calc(var(--r) * -0.831) var(--c),
-    calc(var(--r) * -0.195) calc(var(--r) * -0.981) var(--c),
-    calc(var(--r) * 0.195) calc(var(--r) * -0.981) var(--c),
-    calc(var(--r) * 0.556) calc(var(--r) * -0.831) var(--c),
-    calc(var(--r) * 0.831) calc(var(--r) * -0.556) var(--c),
-    calc(var(--r) * 0.981) calc(var(--r) * -0.195) var(--c);
-}
-
-/* Small titles on standard-resolution screens have too few pixels to keep
-   those navy lines whole (they break into dashes), so they get the
-   lightest S, whose curls are widest. */
-@media (max-resolution: 1.3dppx) and (max-width: 960px) {
-  .hero__letter--s {
-    --fat: 0.07em;
-    font-weight: 350;
-  }
 }
 
 .hero__title-outline {

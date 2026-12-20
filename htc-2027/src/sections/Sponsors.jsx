@@ -31,7 +31,7 @@ export default function Sponsors() {
       </ul>
 
       <h3 className="sponsors__subheading" data-reveal>
-        In-Kind Sponsors
+        Past In-Kind Sponsors
       </h3>
       <ul className="sponsors__list sponsors__list--in-kind">
         {inKindSponsors.map((sponsor, i) => (
