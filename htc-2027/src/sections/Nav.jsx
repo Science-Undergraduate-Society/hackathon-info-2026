@@ -53,25 +53,38 @@ export default function Nav() {
       .filter((item) => item.el)
 
     let frame = 0
+    let maxScroll = 0
+    let readingOffset = 96
+    let sectionTops = []
+
+    const measureLayout = () => {
+      const scrollY = window.scrollY
+      maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      readingOffset = Math.max(96, window.innerHeight * 0.35)
+      sectionTops = sections.map(({ href, el }) => ({
+        href,
+        top: el.getBoundingClientRect().top + scrollY,
+      }))
+    }
+
     const update = () => {
       frame = 0
       const scrollY = window.scrollY
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
       const progress = maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${progress})`
       }
 
       if (maxScroll > 0 && scrollY >= maxScroll - 2) {
-        setActiveHref(sections[sections.length - 1]?.href ?? links[0].href)
+        setActiveHref(sectionTops[sectionTops.length - 1]?.href ?? links[0].href)
         return
       }
 
-      const readingLine = scrollY + Math.max(96, window.innerHeight * 0.35)
-      let current = sections[0]?.href ?? links[0].href
-      for (const { href, el } of sections) {
-        if (el.getBoundingClientRect().top + scrollY <= readingLine) {
-          current = href
+      const readingLine = scrollY + readingOffset
+      let current = sectionTops[0]?.href ?? links[0].href
+      for (const item of sectionTops) {
+        if (item.top <= readingLine) {
+          current = item.href
         }
       }
       setActiveHref(current)
@@ -81,16 +94,22 @@ export default function Nav() {
       if (!frame) frame = requestAnimationFrame(update)
     }
 
+    const remeasureAndUpdate = () => {
+      measureLayout()
+      scheduleUpdate()
+    }
+
+    measureLayout()
     update()
     window.addEventListener('scroll', scheduleUpdate, { passive: true })
-    window.addEventListener('resize', scheduleUpdate)
-    const resizeObserver = new ResizeObserver(scheduleUpdate)
+    window.addEventListener('resize', remeasureAndUpdate)
+    const resizeObserver = new ResizeObserver(remeasureAndUpdate)
     resizeObserver.observe(document.body)
 
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', scheduleUpdate)
-      window.removeEventListener('resize', scheduleUpdate)
+      window.removeEventListener('resize', remeasureAndUpdate)
       resizeObserver.disconnect()
     }
   }, [])

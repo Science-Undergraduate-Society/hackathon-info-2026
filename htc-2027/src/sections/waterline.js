@@ -53,22 +53,24 @@ export function startWaterline(canvas, { animate }) {
 
   function draw(time) {
     const s = scaleFor(width)
+    const wavePath = new Path2D()
     const points = []
-    for (let x = 0; x <= width + STEP_PX; x += STEP_PX) points.push([x, seam + waveY(x, time, width)])
-    const trace = () => {
-      ctx.beginPath()
-      points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
+    for (let x = 0; x <= width + STEP_PX; x += STEP_PX) {
+      const y = seam + waveY(x, time, width)
+      points.push([x, y])
+      if (x === 0) wavePath.moveTo(x, y)
+      else wavePath.lineTo(x, y)
     }
     ctx.clearRect(0, 0, width, height)
 
     // Under the wave: the underwater teal, down to where the section's own
     // background takes over.
-    trace()
-    ctx.lineTo(width, seam)
-    ctx.lineTo(0, seam)
-    ctx.closePath()
+    const fillPath = new Path2D(wavePath)
+    fillPath.lineTo(width, seam)
+    fillPath.lineTo(0, seam)
+    fillPath.closePath()
     ctx.fillStyle = UNDERWATER
-    ctx.fill()
+    ctx.fill(fillPath)
 
     // A soft shade on the painting just above the surface, so the bright
     // edge stands out from it.
@@ -76,9 +78,8 @@ export function startWaterline(canvas, { animate }) {
     for (let i = 1; i <= 4; i++) {
       ctx.save()
       ctx.translate(0, -i * 1.5 * s)
-      trace()
       ctx.strokeStyle = `rgb(10 70 100 / ${0.07 * (1 - i / 5)})`
-      ctx.stroke()
+      ctx.stroke(wavePath)
       ctx.restore()
     }
 
@@ -91,9 +92,8 @@ export function startWaterline(canvas, { animate }) {
     for (let i = 1; i <= layers; i++) {
       ctx.save()
       ctx.translate(0, i * step)
-      trace()
       ctx.strokeStyle = `rgb(205 248 255 / ${0.13 * (1 - i / layers) ** 2})`
-      ctx.stroke()
+      ctx.stroke(wavePath)
       ctx.restore()
     }
 
@@ -101,15 +101,15 @@ export function startWaterline(canvas, { animate }) {
     // thickens and thins as the waves roll.
     const t = time / 1000
     const [thin, thick] = RIBBON_PX
-    trace()
+    const ribbonPath = new Path2D(wavePath)
     for (let i = points.length - 1; i >= 0; i--) {
       const [x, y] = points[i]
       const swell = 0.5 + 0.5 * Math.sin(x / (140 * s) - t * 0.9) * Math.sin(x / (230 * s) + t * 0.6)
-      ctx.lineTo(x, y + (thin + (thick - thin) * swell) * s)
+      ribbonPath.lineTo(x, y + (thin + (thick - thin) * swell) * s)
     }
-    ctx.closePath()
+    ribbonPath.closePath()
     ctx.fillStyle = 'rgb(190 245 255 / 0.35)'
-    ctx.fill()
+    ctx.fill(ribbonPath)
 
     // The surface itself: brightest where it tilts toward the light, with a
     // shimmer that runs along it.
@@ -122,24 +122,32 @@ export function startWaterline(canvas, { animate }) {
       const light = Math.min(1, Math.max(0.35, 0.7 - slope * 2.5 + sparkle * 0.3))
       shine.addColorStop(Math.min(1, x / width), `rgb(255 255 255 / ${light})`)
     }
-    trace()
     ctx.lineWidth = 2.5 * s
     ctx.lineJoin = 'round'
     ctx.strokeStyle = shine
-    ctx.stroke()
+    ctx.stroke(wavePath)
+  }
+
+  function wake() {
+    if (animate && visible && !document.hidden && !frame) {
+      frame = requestAnimationFrame(loop)
+    }
   }
 
   function loop(time) {
+    frame = 0
+    if (!visible || document.hidden) return
     draw(time)
-    frame = visible ? requestAnimationFrame(loop) : 0
+    frame = requestAnimationFrame(loop)
   }
 
-  // Only animate while the surface is on screen.
+  // Only animate while the surface is on screen and the tab is visible.
   const io = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
-    if (animate && visible && !frame) frame = requestAnimationFrame(loop)
+    wake()
   })
   io.observe(canvas)
+  document.addEventListener('visibilitychange', wake)
   const ro = new ResizeObserver(resize)
   ro.observe(canvas)
   resize()
@@ -147,6 +155,7 @@ export function startWaterline(canvas, { animate }) {
   return () => {
     cancelAnimationFrame(frame)
     io.disconnect()
+    document.removeEventListener('visibilitychange', wake)
     ro.disconnect()
   }
 }

@@ -1,11 +1,30 @@
 import { audiences } from '../data/audiences.js'
 import './About.css'
 
-// Tilts a card toward the pointer. The CSS only applies the tilt while the
-// card is hovered, and only for mouse-like pointers.
+// Tilts a card toward the pointer. The box is cached on pointerenter so
+// moving across the card never forces a layout read per frame.
+const cardBoxes = new WeakMap()
+
+function cacheBox(event) {
+  cardBoxes.set(event.currentTarget, {
+    box: event.currentTarget.getBoundingClientRect(),
+    scrollY: window.scrollY,
+  })
+}
+
+function clearBox(event) {
+  cardBoxes.delete(event.currentTarget)
+}
+
 function tilt(event) {
   const card = event.currentTarget
-  const box = card.getBoundingClientRect()
+  const scrollY = window.scrollY
+  let cached = cardBoxes.get(card)
+  if (!cached || cached.scrollY !== scrollY) {
+    cached = { box: card.getBoundingClientRect(), scrollY }
+    cardBoxes.set(card, cached)
+  }
+  const { box } = cached
   const x = (event.clientX - box.left) / box.width - 0.5
   const y = (event.clientY - box.top) / box.height - 0.5
   card.style.setProperty('--tilt-x', `${(y * -10).toFixed(2)}deg`)
@@ -28,7 +47,7 @@ export default function About() {
           Hackathons aren’t about being the “best coder in the room.” They’re about learning,
           experimenting, and creating together. Bring your curiosity and we’ll provide the rest.
         </p>
-        <img className="about__otter" src="/images/mascot-otter.png" width="660" height="492" loading="lazy" alt="" />
+        <img className="about__otter" src="/images/mascot-otter.png" width="660" height="492" loading="lazy" decoding="async" alt="" />
       </div>
 
       <div className="about__what">
@@ -53,11 +72,11 @@ export default function About() {
             community-driven experience that welcomes you as you are.
           </p>
         </div>
-        <img className="about__coral" data-reveal src="/images/coral.png" width="380" height="595" alt="" />
+        <img className="about__coral" data-reveal src="/images/coral.png" width="380" height="595" decoding="async" alt="" />
       </div>
 
       <div id="who-its-for" className="about__who">
-        <img className="about__turtle" src="/images/mascot-turtle.png" width="500" height="329" loading="lazy" alt="" />
+        <img className="about__turtle" src="/images/mascot-turtle.png" width="500" height="329" loading="lazy" decoding="async" alt="" />
         <h2 className="about__heading" data-reveal>
           Who is Hack the Coast For?
         </h2>
@@ -76,9 +95,9 @@ export default function About() {
             // --reveal-order staggers the cards so they arrive in a wave. The
             // reveal moves the <li> and the tilt moves the card inside it.
             <li key={card.title} data-reveal style={{ '--reveal-order': i }}>
-              <div className="card" onPointerMove={tilt}>
+              <div className="card" onPointerEnter={cacheBox} onPointerMove={tilt} onPointerLeave={clearBox}>
                 <div className="card__header">
-                  <img className="card__icon" src={card.icon} alt="" />
+                  <img className="card__icon" src={card.icon} decoding="async" alt="" />
                   <h3 className="card__title">{card.title}</h3>
                 </div>
                 <p className="card__text">{card.text}</p>
@@ -95,6 +114,7 @@ export default function About() {
         width="360"
         height="450"
         loading="lazy"
+        decoding="async"
         alt=""
       />
     </section>
