@@ -25,37 +25,13 @@ body {
   font-family: var(--font-body);
 }
 
-/* Section headings get the hero title's lettering (see Hero.css) from one
-   copy of the text: the first shadow listed paints on top, so a ring of
-   white shadows puffs each letter out with round corners and a wider ring
-   of navy ones behind it is the outline. At heading size 8 directions are
-   enough to look round (the hero's bigger letters use 16). */
+/* Section headings use the same clean sans-serif font as body text with a
+   soft shadow for legibility over the brighter upper water. */
 h2 {
-  --fat: 0.035em;
-  --out: calc(var(--fat) + 0.04em);
-  --fat-d: calc(var(--fat) * 0.707);
-  --out-d: calc(var(--out) * 0.707);
   color: var(--color-white);
-  line-height: 1.15; /* room for the outlines when a heading wraps */
-  letter-spacing: 0.045em; /* keeps navy between the puffed-out letters */
-  text-shadow:
-    var(--fat) 0 var(--color-white),
-    var(--fat-d) var(--fat-d) var(--color-white),
-    0 var(--fat) var(--color-white),
-    calc(var(--fat-d) * -1) var(--fat-d) var(--color-white),
-    calc(var(--fat) * -1) 0 var(--color-white),
-    calc(var(--fat-d) * -1) calc(var(--fat-d) * -1) var(--color-white),
-    0 calc(var(--fat) * -1) var(--color-white),
-    var(--fat-d) calc(var(--fat-d) * -1) var(--color-white),
-    var(--out) 0 var(--color-outline),
-    var(--out-d) var(--out-d) var(--color-outline),
-    0 var(--out) var(--color-outline),
-    calc(var(--out-d) * -1) var(--out-d) var(--color-outline),
-    calc(var(--out) * -1) 0 var(--color-outline),
-    calc(var(--out-d) * -1) calc(var(--out-d) * -1) var(--color-outline),
-    0 calc(var(--out) * -1) var(--color-outline),
-    var(--out-d) calc(var(--out-d) * -1) var(--color-outline);
-  filter: drop-shadow(0 0.05em 0.04em rgb(63 79 124 / 0.7));
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-shadow: 0 2px 12px rgb(8 23 54 / 0.22);
 }
 
 img {

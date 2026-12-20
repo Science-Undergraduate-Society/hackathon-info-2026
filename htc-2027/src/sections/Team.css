@@ -127,29 +127,28 @@
      they sit closer to it so the two read as one block. */
   --clam-width: clamp(10rem, 21.39vw, 19.25rem);
   /* 0.5rem of the gap is padding instead of margin: headroom for the hover
-     bob, which overflow: hidden would otherwise clip. */
+     bob, which overflow-y: hidden would otherwise clip. */
   margin-top: calc(clamp(1.5rem, 3.33vw, 3rem) - 0.5rem);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
   padding-top: 0.5rem;
   padding-bottom: 3.5rem; /* room for the caption under a clam */
+  cursor: grab;
+  user-select: none;
+}
+
+.team__row::-webkit-scrollbar {
+  display: none;
+}
+
+.team__row--dragging {
+  cursor: grabbing;
 }
 
 .team__track {
   display: flex;
   width: max-content;
-  animation: team-scroll calc(var(--count) * 5s) linear infinite;
-}
-
-/* "Animation stops when hovered", like the 2026 site. */
-.team__track:hover,
-.team__track:focus-within {
-  animation-play-state: paused;
-}
-
-@keyframes team-scroll {
-  to {
-    transform: translateX(-50%);
-  }
 }
 
 /* A margin rather than flex gap, so exactly half the track is one copy of
@@ -213,17 +212,9 @@
   }
 }
 
-/* No scrolling for people who ask for less motion: show one copy of the
+/* No auto-scrolling for people who ask for less motion: show one copy of the
    list and let them scroll it sideways themselves. */
 @media (prefers-reduced-motion: reduce) {
-  .team__row {
-    overflow-x: auto;
-  }
-
-  .team__track {
-    animation: none;
-  }
-
   .clam--copy {
     display: none;
   }

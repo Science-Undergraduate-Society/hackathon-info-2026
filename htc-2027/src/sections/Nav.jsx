@@ -8,7 +8,6 @@ const links = [
   { label: 'About', href: '#about' },
   { label: 'Who It’s For', href: '#who-its-for' },
   { label: 'What to Expect', href: '#what-to-expect' },
-  { label: 'Schedule', href: '#schedule' },
   { label: 'FAQ', href: '#faq' },
   { label: 'Team', href: '#team' },
   { label: 'Sponsors', href: '#sponsors' },
