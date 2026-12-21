@@ -5,7 +5,9 @@
      #053f63, where the Schedule and FAQ pick it up. It never gets lighter,
      so the water only darkens on the way down the page. */
   background: linear-gradient(#084063, #053f63 27.08vw);
-  padding-top: clamp(5rem, 19.01vw, 17.1125rem); /* 274px */
+  /* 140px, about half the design's 274px, which left a long empty stretch
+     between the canyon and this heading. */
+  padding-top: clamp(4rem, 9.72vw, 8.75rem);
   text-align: center;
 }
 
@@ -23,10 +25,15 @@
   line-height: 1.2143; /* 34px */
 }
 
+/* At full page width the map grew taller than the screen. It now fits the
+   screen below the navbar (1440 / 982 is its shape), stops at the design's
+   1440px, and never drops under 36rem, so its labels stay readable on
+   short screens such as phones held sideways. */
 .expect__map {
   container-type: inline-size; /* the labels are sized to the map's width */
   position: relative;
-  margin-top: clamp(0.75rem, 1.6vw, 1.4375rem); /* 23px */
+  width: min(100%, 90rem, max(36rem, (100svh - var(--nav-height) - 2rem) * 1440 / 982));
+  margin: clamp(0.75rem, 1.6vw, 1.4375rem) auto 0; /* 23px */
 }
 
 /* A transparent cut-out, so the gradient shows around it. */
