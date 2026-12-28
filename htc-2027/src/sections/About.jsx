@@ -48,6 +48,7 @@ export default function About() {
           experimenting, and creating together. Bring your curiosity and we’ll provide the rest.
         </p>
         <img className="about__otter" src="/images/mascot-otter.png" width="660" height="492" loading="lazy" decoding="async" alt="" />
+        <img className="about__fish" src="/images/mascot-fish.png" width="489" height="312" loading="lazy" decoding="async" alt="" />
       </div>
 
       <div className="about__what">
@@ -117,6 +118,7 @@ export default function About() {
         decoding="async"
         alt=""
       />
+      <img className="about__octopus" src="/images/mascot-octopus.png" width="600" height="428" loading="lazy" decoding="async" alt="" />
     </section>
   )
 }

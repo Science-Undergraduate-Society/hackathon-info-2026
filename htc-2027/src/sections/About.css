@@ -13,12 +13,13 @@
   /* 254px on top. The 300px below stops growing past the design width:
      the cards don't grow, so on wide screens it left a tall empty stretch
      between them and What to Expect. */
-  padding: clamp(5rem, 17.64vw, 15.875rem) var(--space-4) min(20.83vw, 18.75rem);
+  --band: min(20.83vw, 18.75rem); /* the bottom padding, under the cards */
+  padding: clamp(5rem, 17.64vw, 15.875rem) var(--space-4) var(--band);
   font-size: clamp(1.125rem, 1.94vw, 1.75rem); /* 28px */
   font-weight: 400; /* the design's 500 looks bold in Fredoka */
   line-height: 1.2143; /* 34px */
   text-align: center;
-  position: relative; /* anchors the jellyfish */
+  position: relative; /* anchors the jellyfish and the octopus */
   isolation: isolate; /* lets the light rays sit between background and content */
   overflow-x: clip; /* the swaying rays would otherwise widen the page */
 }
@@ -259,18 +260,26 @@
 /* Sea-creature mascots, in spaces the design leaves empty; none of them
    moves the designed text. The otter fills the gap left of the off-centre
    "Dive into" block. Under 80rem that gap gets too narrow, so the otter
-   drops below the block's text instead. */
+   drops below the block's text instead. On very wide screens a school of
+   fish joins it. */
 .about__otter {
   width: min(60vw, 18rem);
   height: auto;
   margin: var(--space-5) auto 0;
 }
 
+.about__fish {
+  display: none;
+}
+
 @media (min-width: 80rem) {
-  .about__otter {
+  .about__dive {
     /* The gap: the page width less the section's 1.5rem padding on each
        side, the block's right margin and the block. */
     --gap: calc(100vw - 3rem - clamp(0rem, 5.14vw, 4.625rem) - 57.625rem);
+  }
+
+  .about__otter {
     position: absolute;
     top: 0;
     bottom: 0;
@@ -279,6 +288,21 @@
     width: min(20.625rem, var(--gap) - 4rem);
     right: calc(100% + (var(--gap) - min(20.625rem, var(--gap) - 4rem)) / 2);
     margin: auto 0; /* centres it beside the text */
+  }
+}
+
+/* From 1824px the space left of the otter (330px there) is wide enough for
+   the fish, with 2rem clear on each side; they swim in its upper half. */
+@media (min-width: 114rem) {
+  .about__fish {
+    --free: calc((var(--gap) - 20.625rem) / 2);
+    --width: min(15rem, var(--free) - 4rem); /* 240px */
+    display: block;
+    position: absolute;
+    top: 0;
+    right: calc(100% + var(--free) + 20.625rem + (var(--free) - var(--width)) / 2);
+    width: var(--width);
+    height: auto;
   }
 }
 
@@ -314,12 +338,31 @@
   height: auto;
 }
 
-/* The otter bobs on the water, the jellyfish squeezes its bell and pushes
-   itself up, and the turtle paddles. With scroll-driven animations the
+/* The octopus types away across from the jellyfish, centred in the band
+   under the cards (428 / 600 is its shape), so it never covers them. */
+.about__octopus {
+  --width: min(20vw, 18rem); /* 288px */
+  position: absolute;
+  left: 8vw;
+  bottom: calc((var(--band) - var(--width) * 0.7133) / 2);
+  width: var(--width);
+  height: auto;
+}
+
+/* The otter and the octopus bob, the fish drift, the jellyfish squeezes
+   its bell and pushes itself up, and the turtle paddles. With scroll-driven animations the
    turtle also swims across the gap, right to left, as the page scrolls. */
 @media (prefers-reduced-motion: no-preference) {
   .about__otter {
     animation: otter-float 6s ease-in-out infinite;
+  }
+
+  .about__octopus {
+    animation: otter-float 7s ease-in-out infinite;
+  }
+
+  .about__fish {
+    animation: fish-drift 9s ease-in-out infinite;
   }
 
   .about__jellyfish {
@@ -347,7 +390,9 @@
    selector needs to outweigh the reveal's two attribute selectors. */
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .about__otter,
-  .about__turtle {
+  .about__turtle,
+  .about__octopus,
+  .about__fish {
     transition: scale 0.3s ease-out;
   }
 
@@ -360,7 +405,9 @@
 
   .about__otter:hover,
   .about__turtle:hover,
-  .about__jellyfish:hover {
+  .about__jellyfish:hover,
+  .about__octopus:hover,
+  .about__fish:hover {
     scale: 1.08;
   }
 }
@@ -368,6 +415,12 @@
 @keyframes otter-float {
   50% {
     transform: translateY(-0.75rem) rotate(-3deg);
+  }
+}
+
+@keyframes fish-drift {
+  50% {
+    transform: translate(-1.5rem, 0.5rem);
   }
 }
 

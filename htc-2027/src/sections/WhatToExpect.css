@@ -60,12 +60,57 @@
   white-space: pre;
 }
 
+/* Sea creatures in the deep water either side of the map, once the screen
+   is wide enough to leave room there (from 1824px the map, at most 1440px,
+   leaves 192px or more on each side). The seahorse looks at the map through
+   its headset and the pufferfish through its magnifying glass. */
+.expect__seahorse,
+.expect__pufferfish {
+  display: none;
+}
+
+@media (min-width: 114rem) {
+  .expect__seahorse,
+  .expect__pufferfish {
+    /* The space between the map and the page's edge. In width, left and
+       right, 100% is the map's width. */
+    --side: calc((100vw - 100%) / 2);
+    display: block;
+    position: absolute;
+    height: auto;
+  }
+
+  /* Centred in the space, with 2rem clear on each side. */
+  .expect__seahorse {
+    --width: min(10rem, var(--side) - 4rem); /* 160px */
+    top: 22%;
+    right: calc(100% + (var(--side) - var(--width)) / 2);
+    width: var(--width);
+  }
+
+  .expect__pufferfish {
+    --width: min(15rem, var(--side) - 4rem); /* 240px */
+    top: 62%;
+    left: calc(100% + (var(--side) - var(--width)) / 2);
+    width: var(--width);
+  }
+}
+
 /* Once the map has risen into view, the stops light up one by one along the
    trail: each swells with a glow, then settles back onto its painted circle. */
 @media (prefers-reduced-motion: no-preference) {
   .expect__map.is-revealed .expect__stop {
     animation: stop-light 0.8s ease-in-out;
     animation-delay: calc(0.7s + var(--stop-order) * 0.4s);
+  }
+
+  /* The creatures beside the map bob gently, out of step. */
+  .expect__seahorse {
+    animation: creature-bob 5s ease-in-out infinite;
+  }
+
+  .expect__pufferfish {
+    animation: creature-bob 6.5s ease-in-out -2s infinite;
   }
 }
 
@@ -82,11 +127,28 @@
     scale: 1.15;
     filter: drop-shadow(0 0 0.75rem #fff1d6) brightness(1.06);
   }
+
+  /* The creatures puff up a little, like the mascots in About. */
+  .expect__seahorse,
+  .expect__pufferfish {
+    transition: scale 0.3s ease-out;
+  }
+
+  .expect__seahorse:hover,
+  .expect__pufferfish:hover {
+    scale: 1.08;
+  }
 }
 
 @keyframes stop-light {
   45% {
     scale: 1.2;
     filter: drop-shadow(0 0 0.75rem #fff1d6) brightness(1.06);
+  }
+}
+
+@keyframes creature-bob {
+  50% {
+    transform: translateY(-0.75rem) rotate(-2deg);
   }
 }

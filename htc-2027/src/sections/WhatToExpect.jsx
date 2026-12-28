@@ -60,6 +60,8 @@ export default function WhatToExpect() {
             </li>
           ))}
         </ul>
+        <img className="expect__seahorse" src="/images/mascot-seahorse.png" width="298" height="564" loading="lazy" decoding="async" alt="" />
+        <img className="expect__pufferfish" src="/images/mascot-pufferfish.png" width="480" height="312" loading="lazy" decoding="async" alt="" />
       </div>
     </section>
   )
