@@ -21,7 +21,7 @@
   margin-top: clamp(1rem, 2.01vw, 1.8125rem); /* 29px */
   padding-inline: var(--space-4);
   font-size: clamp(1.125rem, 1.94vw, 1.75rem); /* 28px */
-  font-weight: 400; /* the design's 500 looks bold in Fredoka */
+  font-weight: 300; /* the design's 500 looks bold in Fredoka */
   line-height: 1.2143; /* 34px */
 }
 

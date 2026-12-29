@@ -16,7 +16,7 @@
   --band: min(20.83vw, 18.75rem); /* the bottom padding, under the cards */
   padding: clamp(5rem, 17.64vw, 15.875rem) var(--space-4) var(--band);
   font-size: clamp(1.125rem, 1.94vw, 1.75rem); /* 28px */
-  font-weight: 400; /* the design's 500 looks bold in Fredoka */
+  font-weight: 300; /* the design's 500 looks bold in Fredoka */
   line-height: 1.2143; /* 34px */
   text-align: center;
   position: relative; /* anchors the jellyfish and the octopus */
@@ -206,7 +206,7 @@
 .card__text {
   margin-top: 0.6875rem; /* 11px */
   font-size: clamp(1rem, 1.39vw, 1.25rem); /* 20px */
-  font-weight: 400;
+  font-weight: 300;
   line-height: 1.6; /* 32px */
 }
 
