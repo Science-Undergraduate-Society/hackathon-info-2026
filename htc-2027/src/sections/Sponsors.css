@@ -86,3 +86,37 @@
     box-shadow: 0 1.25rem 2rem rgb(0 0 0 / 0.35);
   }
 }
+
+
+#root .sponsors__tile {
+  position: relative;
+  border: 8px solid rgb(255 255 255 / 0.18); /* glass frame thickness */
+  background-clip: padding-box; /* keeps the frame see-through */
+  -webkit-backdrop-filter: blur(3px) saturate(1.8) brightness(1.08);
+  backdrop-filter: blur(3px) saturate(1.8) brightness(1.08);
+  box-shadow:
+    inset 2px 2px 6px rgb(120 220 255 / 0.45),
+    inset -2px -2px 6px rgb(255 100 190 / 0.45),
+    0 10px 30px rgb(20 4 25 / 0.25);
+}
+
+#root .sponsors__tile::after {
+  content: '';
+  position: absolute;
+  inset: -8px; /* match the frame thickness */
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from 220deg,
+    #ff9ecf, #ffd59e, #fff7ae, #a8ffcf, #9ee7ff, #c3a6ff, #ff9ecf);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+#root .sponsors__tile:is(:hover, :focus-visible) {
+  box-shadow:
+    inset 2px 2px 6px rgb(120 220 255 / 0.6),
+    inset -2px -2px 6px rgb(255 100 190 / 0.6),
+    0 20px 32px rgb(20 4 25 / 0.4);
+}

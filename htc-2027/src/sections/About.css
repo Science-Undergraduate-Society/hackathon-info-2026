@@ -7,9 +7,9 @@
   /* Flat teal under the hero, darkening down to the canyon painting, whose top
      edge is the gradient's last colour. 64.58vw is the canyon's height
      (1440 x 930 image at full width). */
-  background:
+  /* background:
     url('/images/canyon.jpg') bottom / 100% auto no-repeat,
-    linear-gradient(#14aabf 37.5rem, #0687ad calc(100% - 64.58vw));
+    linear-gradient(#14aabf 37.5rem, #0687ad calc(100% - 64.58vw)); */
   /* 254px on top. The 300px below stops growing past the design width:
      the cards don't grow, so on wide screens it left a tall empty stretch
      between them and What to Expect. */
@@ -22,6 +22,7 @@
   position: relative; /* anchors the jellyfish and the octopus */
   isolation: isolate; /* lets the light rays sit between background and content */
   overflow-x: clip; /* the swaying rays would otherwise widen the page */
+  color: white; 
 }
 
 /* Sunlight from the surface: soft beams fanning down from above the middle
@@ -182,7 +183,7 @@
   padding: 1.625rem 1.25rem 1rem 1.625rem; /* 26px, 20px on the right */
   border-radius: 1.25rem;
   background: var(--color-pink);
-  color: var(--color-grape);
+  color: var(--color-cream);
 }
 
 /* Icons are shown at their exported size. */
@@ -209,6 +210,15 @@
   font-weight: 300;
   line-height: 1.6; /* 32px */
 }
+
+
+
+.about::before,
+.about::after {
+margin-top: 60vh;
+  
+ }
+
 
 /* Hovered cards lift and tilt toward the pointer (see tilt() in About.jsx),
    and their icon bobs. */
@@ -477,3 +487,4 @@
     margin: var(--space-4) 0 0 auto;
   }
 }
+

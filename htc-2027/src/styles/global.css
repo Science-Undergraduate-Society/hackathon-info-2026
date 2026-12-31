@@ -74,3 +74,9 @@ ul {
 [data-reveal='children'] > :nth-child(4) {
   --reveal-order: 3;
 }
+
+#root {
+  background: url('/images/my-bg.png') top center / 100% auto no-repeat;
+  background-position-y: 00px;
+}
+

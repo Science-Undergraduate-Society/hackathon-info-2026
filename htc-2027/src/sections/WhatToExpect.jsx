@@ -6,11 +6,11 @@ import './WhatToExpect.css'
 // the site's font, centred where the design painted it (`labelX`, `labelY`).
 // Positions and widths are percentages of the 1440 x 982 map image.
 const stops = [
-  { name: 'support', left: 21.319, top: 24.644, width: 8.611, label: 'Support for All Skill Levels', labelX: 27.257, labelY: 22.658 },
+  { name: 'support', left: 21.319, top: 24.644, width: 8.611, label: 'Support for \n All Skill Levels', labelX: 25.57, labelY: 21.258 },
   { name: 'workshops', left: 40.556, top: 28.004, width: 8.681, label: 'Workshops', labelX: 45.59, labelY: 42.719 },
-  { name: 'swag', left: 22.083, top: 55.601, width: 8.333, label: 'Free Swag', labelX: 35.972, labelY: 62.016 },
-  { name: 'food', left: 34.792, top: 67.719, width: 8.194, label: 'Free Food + Drinks', labelX: 38.993, labelY: 82.79 },
-  { name: 'prizes', left: 61.944, top: 24.847, width: 8.819, label: 'Prizes and Industry\nConnections', labelX: 67.014, labelY: 19.959 },
+  { name: 'swag', left: 22.083, top: 55.601, width: 8.333, label: 'Free Swag', labelX: 26.2, labelY: 54.016 },
+  { name: 'food', left: 34.792, top: 67.719, width: 8.194, label: 'Free Food \n & Drinks', labelX: 38.993, labelY: 82.79 },
+  { name: 'prizes', left: 61.944, top: 24.847, width: 8.819, label: 'Prizes & Industry\nConnections', labelX: 67.014, labelY: 19.959 },
   { name: 'fun', left: 69.028, top: 62.22, width: 8.542, label: 'Fun and Community!', labelX: 74.028, labelY: 77.393 },
 ]
 
