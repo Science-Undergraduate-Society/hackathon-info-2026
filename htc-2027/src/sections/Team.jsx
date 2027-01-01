@@ -118,7 +118,7 @@ export default function Team() {
 
   return (
     <section className="team">
-      <img className="team__reef" width="1440" height="430" loading="lazy" decoding="async" alt=""/>
+      <div className="team__reef" width="1440" height="430" loading="lazy" decoding="async" alt=""> </div>
       <img className="team__seal" src="/images/mascot-seal.png" width="560" height="491" loading="lazy" decoding="async" alt="" />
       <img className="team__orca" src="/images/mascot-orca.png" width="420" height="540" loading="lazy" decoding="async" alt="" />
       <div id="team" className="team__intro">

@@ -6,7 +6,8 @@
    page navy of its seafloor, so the water never gets lighter again. */
 .team__reef {
   width: 100%;
-  height: auto;
+  height: 50vh;
+  border: 0px; 
 }
 
 /* Mascots in the open water above the reef. The painting spans the page
@@ -33,7 +34,7 @@
 /* Heading and line above the clams, sized like What to Expect's. The
    navbar's Team link lands here, a little below the navbar. */
 .team__intro {
-  margin-top: clamp(1.5rem, 4vw, 3.5rem);
+  /* margin-top: clamp(1.5rem, 4vw, 3.5rem); */
   padding-inline: var(--space-4);
   text-align: center;
   scroll-margin-top: var(--space-5);
