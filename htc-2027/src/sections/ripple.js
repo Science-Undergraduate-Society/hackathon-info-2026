@@ -15,7 +15,7 @@
 // to sea.
  
 // Tuning: these are what make it gentle rather than dramatic.
-const CELL_PX = 5 // size of one simulation cell, in CSS pixels
+const CELL_PX = 3 // size of one simulation cell, in CSS pixels
 const DAMPING = 0.991 // fraction of a wave kept each frame (lower fades sooner)
 const DROP_RADIUS = 4 // radius of the dip the pointer makes, in cells, at the near edge of the sea
 const DROP_STRENGTH = 0.55 // depth of that dip
@@ -25,7 +25,7 @@ const FLATTEN = 0.38 // height of a ring over its width at the near edge of the 
 const FAR_LIMIT = 0.08 // water nearer the horizon than this (0 = horizon, 1 = near edge) stays still
 const GLITTER = 0.55 // brightness of the sun's glitter on the water
 const IDLE_FRAMES = 240 // frames to keep simulating after the last drop
-const AMBIENT_RADIUS = 9 // the water's own drops: wider and gentler than the pointer's
+const AMBIENT_RADIUS = 7 // the water's own drops: wider and gentler than the pointer's
 const AMBIENT_STRENGTH = 0.35
 const AMBIENT_GAP_MS = [500, 1400] // random pause between them
  
@@ -92,6 +92,38 @@ float fbm(vec2 p) {
   return value / total;
 }
  
+// A soft pulsing glow over the painted sun. It falls off quickly, so it is
+// gone before the horizon and leaves no edge there.
+const float SUN_GLOW = 0.22; // brightness
+const float PULSE_STRENGTH = 0.09; // brightness of the outgoing waves
+const float PULSE_SPEED = 0.18;    // waves born per second, per stream
+ 
+vec3 sunGlow(vec2 uv, float breath) {
+  vec2 p = vec2((uv.x - uSunX) * uAspect, uv.y - uSunY);
+  float d2 = dot(p, p);
+  float inner = exp(-d2 * mix(520.0, 360.0, breath));
+  float outer = exp(-d2 * mix(130.0, 85.0, breath));
+  // Three soft waves, evenly spaced in time, spread out from the sun and
+  // fade as they go. Noise makes their edges uneven, like brush strokes.
+  float d = sqrt(d2);
+  vec2 dir = p / max(d, 0.001);
+  float wobble = noise(dir * 5.0 + uTime * 0.25) - 0.5;
+  float waves = 0.0;
+  for (int i = 0; i < 3; i++) {
+    float age = fract(uTime * PULSE_SPEED + float(i) / 3.0);
+    float ring = (d + wobble * 0.025 - (0.02 + 0.13 * age)) / (0.012 + 0.02 * age);
+    waves += exp(-ring * ring) * smoothstep(0.0, 0.2, age) * (1.0 - age) * (1.0 - age);
+  }
+ 
+  // Faint rays that slowly shift around the sun.
+  float rays = noise(dir * 9.0 + vec2(uTime * 0.18, -uTime * 0.12));
+  rays = smoothstep(0.55, 0.9, rays) * exp(-d2 * 140.0) * 0.07;
+ 
+  return vec3(1.0, 0.82, 0.68) * (waves * PULSE_STRENGTH + rays) +
+         (vec3(1.0, 0.93, 0.72) * inner + vec3(1.0, 0.68, 0.62) * outer * 0.55) *
+         SUN_GLOW * (0.55 + 0.45 * breath);
+}
+ 
 void main() {
   // Calm ~7s breathing shared by the sun halo and the sea's glitter path.
   float breath = 0.5 + 0.5 * sin(uTime * 0.9);
@@ -132,6 +164,7 @@ void main() {
     // Fade the effects out toward the horizon, so they leave no hard edge.
     vec4 painted = texture2D(uImage, 0.5 + (vUv - 0.5) * uCoverFrac);
     gl_FragColor = mix(painted, sky, smoothstep(0.0, 0.7, skyH));
+    gl_FragColor.rgb += sunGlow(vUv, breath);
     return;
   }
   // Distant water shifts less, and fades to perfectly still at the horizon.
