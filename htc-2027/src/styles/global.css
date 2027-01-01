@@ -76,7 +76,7 @@ ul {
 }
 
 #root {
-  background: url('/images/my-bg.png') top center / 100% auto no-repeat;
+  background: url('/images/my-bg.webp') top center / 100% auto no-repeat;
   background-position-y: 00px;
 }
 
