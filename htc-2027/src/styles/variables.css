@@ -8,13 +8,14 @@
   --color-pink: #de9fc9;
   --color-grape: #34144a;
   --color-white: #ffffff;
-  --color-outline: #1c367d; /* a deeper, bolder take on the card art's navy outline (#3f4f7c looked faded) */
+  --color-alt: #f7e2e2; 
+  --color-outline: #f33a56; /* a deeper, bolder take on the card art's navy outline (#3f4f7c looked faded) */
   --color-bg: var(--color-navy);
   --color-text: var(--color-cream);
 
   /* Fonts: native system sans-serif stack (SF Pro / .SF NS on Apple devices,
      Segoe UI on Windows). */
-  --font-heading: 'Geist', -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Syncopate', -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Geist', -apple-system, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
 

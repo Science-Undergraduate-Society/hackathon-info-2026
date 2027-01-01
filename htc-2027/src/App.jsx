@@ -11,6 +11,7 @@ import Sponsors from './sections/Sponsors.jsx'
 import Footer from './sections/Footer.jsx'
 import BackToTop from './sections/BackToTop.jsx'
 import Bubbles from './sections/Bubbles.jsx'
+import './styles/glass.css'
 
 export default function App() {
   useEffect(() => startReveal(), [])
@@ -20,7 +21,7 @@ export default function App() {
       <Nav />
       <main>
         <Hero />
-        <Waterline />
+        {/* <Waterline/> */}
         <About />
         <WhatToExpect />
         <FAQ />

@@ -31,10 +31,10 @@ export default function Hero() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     // The painting's horizon is row 729 of 1080, and the sun sits centered
     // just above it.
-    return startRipple(canvasRef.current, heroRef.current, '/images/hero.jpg', {
-      waterFrom: 729 / 1080,
-      sunX: 0.5,
-      sunY: 0.592,
+    return startRipple(canvasRef.current, heroRef.current, '/images/hero-bg.jpg', {
+      waterFrom: 410 / 1425,
+      sunX: 0.485,
+      sunY: 0.14,
       ambient: true,
       onReady: () => setRippleReady(true),
     })
@@ -60,7 +60,7 @@ export default function Hero() {
           </span>
         </h1>
         {/* The Hack the Coast logo; the title above it already names it. */}
-        <span className="hero__logo" aria-hidden="true" />
+        {/* <span className="hero__logo" aria-hidden="true" /> */}
         <p className="hero__date">February 27-28, 2027</p>
       </div>
     </section>
