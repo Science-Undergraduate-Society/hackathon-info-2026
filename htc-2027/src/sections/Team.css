@@ -220,3 +220,12 @@
     display: none;
   }
 }
+
+
+#root .team__seal {
+  width: clamp(7rem, 16vw, 16rem);
+}
+
+#root .team__orca {
+  width: clamp(6rem, 13vw, 13rem);
+}

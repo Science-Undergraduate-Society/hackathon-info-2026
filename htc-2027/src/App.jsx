@@ -12,6 +12,7 @@ import Footer from './sections/Footer.jsx'
 import BackToTop from './sections/BackToTop.jsx'
 import Bubbles from './sections/Bubbles.jsx'
 import './styles/glass.css'
+import './styles/responsive.css'
 
 export default function App() {
   useEffect(() => startReveal(), [])
