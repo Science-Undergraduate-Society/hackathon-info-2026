@@ -8,11 +8,11 @@
   /* An explicit width stops aspect-ratio from turning min-height into a
      minimum width (which made the hero wider than a phone screen). */
   width: 100%;
-  aspect-ratio: 1440 / 1080;
+  aspect-ratio: 1440 / 1081;
   min-height: 32rem;
-  background: url('/images/my-bg.png') center / cover no-repeat;
+  background: url('/images/my-bg.jpg') center / cover no-repeat;
   background-position-y: 70px;
-  background-color: rgb(251, 158, 226);
+  background-color: rgb(161, 66, 136);
   position: relative;
   /* The presenter line, logo and date share the title outline's dark blue. */
   color: var(--color-alt);
