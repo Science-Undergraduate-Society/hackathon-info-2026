@@ -4,32 +4,32 @@ export const audiences = [
   {
     title: 'First-Time Hacker',
     text: 'Try something brand new with plenty of hands-on support and learning',
-    icon: '/images/icon-sprout.png',
+    icon: '/images/icon-sprout.svg',
   },
   {
     title: 'Science Student',
     text: 'Discover how tech connects to physics, biology, chemistry, and beyond',
-    icon: '/images/icon-microscope.png',
+    icon: '/images/icon-microscope.svg',
   },
   {
     title: 'Developer',
     text: 'Challenge your skills with complex problems and collaborate with diverse teams',
-    icon: '/images/icon-code.png',
+    icon: '/images/icon-code.svg',
   },
   {
     title: 'Designer and Artist',
     text: 'Bring your creative visions to life, help teams create beautiful, user-friendly experiences that make a difference',
-    icon: '/images/icon-palette.png',
+    icon: '/images/icon-palette.svg',
   },
   {
     title: 'Problem Solver',
     // "Bring you big ideas" is as written in the design; confirm with the designer.
     text: 'Love working in teams and tackling challenges? Bring you big ideas to contribute to innovative solutions',
-    icon: '/images/icon-lightbulb.png',
+    icon: '/images/icon-lightbulb.svg',
   },
   {
     title: 'Curious Mind',
     text: 'Explore new tools, learn from experts, and see where creativity takes you',
-    icon: '/images/icon-brain.png',
+    icon: '/images/icon-brain.svg',
   },
 ]

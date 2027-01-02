@@ -1,0 +1,435 @@
+/* Screen-size fixes. Import after global.css and glass.css. */
+
+/* Title just below the horizon, so it stays on the first screen. */
+#root .hero__text {
+  padding-top: 6cqh;
+}
+
+#root .hero__presenter {
+  font-size: max(0.875rem, 2.222cqh);
+}
+
+#root .hero__date {
+  font-size: max(1.125rem, 3.704cqh);
+}
+
+/* Light rays: don't let tall screens push them far down the page. */
+#root .about::before,
+#root .about::after {
+  margin-top: min(60vh, 40vw);
+}
+
+/* Reef: crop it instead of stretching it. */
+#root .team__reef {
+  height: clamp(14rem, 40vw, 36rem);
+  object-fit: cover;
+  object-position: bottom;
+}
+
+/* Phones: thinner glass frames on the sponsor tiles. */
+@media (max-width: 40rem) {
+  #root .sponsors__tile {
+    border-width: 5px;
+  }
+
+  #root .sponsors__tile::after {
+    inset: -5px;
+  }
+}
+
+/* Wide screens: both text blocks sit near the middle, "Dive into" to the
+   right and "So... what is" to the left. The otter is placed from the edge of
+   its text block, so it can't overlap the words. */
+@media (min-width: 80rem) {
+  #root .about .about__dive {
+    max-width: 44rem;
+    margin-left: auto;
+    margin-right: max(4rem, 50% - 40rem);
+  }
+
+  #root .about .about__otter {
+    right: calc(100% + 3rem);
+    width: min(18rem, 18vw);
+    margin: auto 0;
+  }
+
+  #root .about .about__fish {
+    display: none;
+  }
+
+  #root .about .about__what-text {
+    max-width: 44rem;
+    margin-left: max(3.5rem, 50% - 40rem);
+    margin-right: auto;
+  }
+}
+
+/* Slimmer screens. */
+@media (max-width: 56rem) {
+  /* The otter uses the same size as the turtle. */
+  #root .about .about__otter {
+    width: clamp(6.25rem, 23.61vw, 21.25rem);
+  }
+
+  #root .about .about__coral {
+    display: none;
+  }
+
+  /* Cards in two columns, with space at the sides. */
+  #root .about .about__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.625rem, 2vw, 1.25rem);
+    padding-inline: clamp(0.25rem, 4vw, 2.5rem);
+  }
+}
+
+/* Phones: tighter cards, so two still fit side by side. */
+@media (max-width: 36rem) {
+  #root .about .card {
+    padding: 0.875rem 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  #root .about .card__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    height: auto;
+  }
+
+  #root .about .card__icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  #root .about .card__title {
+    font-size: 1.125rem;
+  }
+
+  #root .about .card__text {
+    line-height: 1.45;
+  }
+}
+
+/* FAQ: space at the sides. */
+#root .faq__list {
+  width: calc(100% - 2 * clamp(0.5rem, 5vw, 3rem));
+}
+
+/* Anything the painting doesn't reach shows its darkest colour, not navy. */
+html,
+body {
+  background: #180715;
+}
+
+/* Compact sponsors on slimmer screens: four to a row, three on phones. */
+@media (max-width: 56rem) {
+  #root .sponsors {
+    padding-top: 2rem;
+  }
+
+  #root .sponsors__list {
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding-inline: 0;
+  }
+
+  #root .sponsors__list > li {
+    flex: 0 1 calc((100% - 3 * 0.75rem) / 4);
+  }
+
+  #root .sponsors__subheading {
+    margin-top: 2rem;
+  }
+
+  #root .sponsors__list .sponsors__tile {
+    height: clamp(4.25rem, 11vw, 6rem);
+    padding: 0.5rem;
+  }
+
+  #root .sponsors__list .sponsors__tile img {
+    max-width: 100%;
+    max-height: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 36rem) {
+  #root .sponsors__list > li {
+    flex-basis: calc((100% - 2 * 0.75rem) / 3);
+  }
+}
+
+/* Slimmer screens: seal and orca closer together, and more room between the
+   turtle and the heading below it. */
+@media (max-width: 56rem) {
+  #root .team .team__seal {
+    left: 22vw;
+    width: 25vw;
+  }
+
+  #root .team .team__orca {
+    right: 22vw;
+    width: 25vw;
+  }
+
+  #root .about .about__who {
+    margin-top: calc(var(--gap-above) + 3rem);
+  }
+
+  #root .about .about__turtle {
+    top: calc(-4rem - var(--width) * 0.329);
+  }
+}
+
+/* Desktop: a more compact FAQ. */
+@media (min-width: 56rem) {
+  #root .faq__list {
+    max-width: 62rem;
+  }
+
+  #root .faq__item {
+    border-radius: 22px;
+    margin-top: 0.5rem;
+  }
+
+  #root .faq__question {
+    padding-block: 1.375rem;
+    padding-inline: 1.75rem;
+    font-size: var(--body-size);
+  }
+
+  #root .faq__icon {
+    width: 1.625rem;
+  }
+
+  #root .faq__answer {
+    padding-inline: 1.75rem;
+    padding-bottom: 1.5rem;
+    line-height: 1.4;
+  }
+
+  #root .faq__answer[hidden] {
+    padding-bottom: 0;
+  }
+}
+
+/* The stray line under the last item clashes with the glass boxes. */
+#root .faq__list {
+  border-bottom: 0;
+}
+
+/* One text size everywhere: about 17px on phones, 19px on desktop. */
+:root {
+  --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+  --heading-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem);
+}
+
+#root .about,
+#root .about .card__text,
+#root .expect__intro,
+#root .schedule__intro,
+#root .team__text,
+#root .faq__question,
+#root .faq__answer {
+  font-size: var(--body-size);
+}
+
+#root .about__heading,
+#root .expect__heading,
+#root .schedule__heading,
+#root .faq__heading,
+#root .team__heading,
+#root .sponsors__heading {
+  font-size: var(--heading-size);
+}
+
+/* More compact cards. */
+#root .about .card {
+  padding: 1.25rem 1.375rem;
+  border-radius: 1rem;
+}
+
+#root .about .card__header {
+  height: auto;
+  gap: 0.75rem;
+}
+
+#root .about .card__icon {
+  width: 28px;
+  height: 28px;
+}
+
+#root .about .card__title {
+  font-size: 1.1875rem;
+}
+
+#root .about .card__text {
+  margin-top: 0.375rem;
+  line-height: 1.4;
+}
+
+/* Cards are only as tall as their own text, with no stretching. */
+#root .about .about__cards {
+  grid-auto-rows: auto;
+  align-items: start;
+  align-content: start;
+}
+
+#root .about .about__cards > li {
+  height: auto;
+  min-height: 0;
+}
+
+#root .about .card {
+  flex: 1;
+  align-self: flex-start;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+@media (max-width: 36rem) {
+  #root .about .card {
+    padding: 0.875rem 0.875rem;
+  }
+}
+
+/* Bigger body text: about 18px on phones, 22px on desktop. */
+:root {
+  --body-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+}
+
+/* Cards stay at their earlier size. */
+#root .about .card__text {
+  font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+}
+
+/* Less empty space between the two text blocks. */
+#root .about .about__what {
+  margin-top: clamp(3rem, 6vw, 6rem);
+}
+
+/* Less empty space above "Meet the Team", with the seal and orca moved up
+   to suit. */
+@media (min-width: 56rem) {
+  #root .team .team__reef {
+    height: 22rem;
+  }
+
+  #root .team .team__seal {
+    top: 2rem;
+  }
+
+  #root .team .team__orca {
+    top: 1rem;
+  }
+}
+
+/* Slightly larger by default (about 6%). */
+html {
+  font-size: 106.25%;
+}
+
+/* Light rays start at the water's surface, right under the hero, and fade in
+   gently there. This replaces the earlier offsets. */
+#root .about::before,
+#root .about::after {
+  top: 0;
+  margin-top: 0;
+  mask-image: linear-gradient(transparent, black 9rem, transparent);
+}
+
+/* Pink light. */
+#root .about::before {
+  background: conic-gradient(from 148deg at 50% var(--ray-apex),
+    transparent 0deg, rgb(255 165 215 / 0.6) 4deg,
+    transparent 8deg 15deg, rgb(255 165 215 / 0.45) 18deg,
+    transparent 21deg 30deg, rgb(255 165 215 / 0.65) 34deg,
+    transparent 39deg 47deg, rgb(255 165 215 / 0.4) 50deg,
+    transparent 53deg 58deg, rgb(255 165 215 / 0.55) 61deg,
+    transparent 64deg);
+}
+
+#root .about::after {
+  background: conic-gradient(from 152deg at 50% var(--ray-apex),
+    transparent 0deg 6deg, rgb(255 130 200 / 0.5) 9deg,
+    transparent 12deg 24deg, rgb(255 130 200 / 0.6) 26deg,
+    transparent 29deg 41deg, rgb(255 130 200 / 0.45) 44deg,
+    transparent 48deg);
+}
+
+/* No line between the hero and the next section: fade the rippling canvas
+   into the same painting behind it. */
+#root .hero__ripple {
+  -webkit-mask-image: linear-gradient(black calc(100% - 7rem), transparent);
+  mask-image: linear-gradient(black calc(100% - 7rem), transparent);
+}
+
+#root .hero,
+#root .about {
+  border: 0;
+  box-shadow: none;
+}
+
+/* Remove the hero's own pink fallback, so the page painting shows behind it. */
+#root .hero {
+  background: transparent;
+}
+
+/* Rays reach twice as far down. The apex stays at the same height, so the
+   beams keep their spread. Raise --ray-length to send them further. */
+#root .about {
+  --ray-length: min(125rem, 190vw);
+  --ray-apex: calc(-1 * min(25rem, 38vw));
+}
+
+#root .about::before,
+#root .about::after {
+  height: var(--ray-length);
+  transform-origin: 50% var(--ray-apex);
+  mask-image: linear-gradient(transparent, black 9rem, black 45%, transparent);
+}
+
+/* All six cards the same height. */
+#root .about .about__cards {
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+
+#root .about .card {
+  align-self: stretch;
+}
+
+/* White body text, with a soft shadow to lift it off the painting. */
+#root .about p:not(.card__text),
+#root .expect__intro,
+#root .team__text {
+  color: #fff;
+  text-shadow: 0 1px 6px rgb(30 0 40 / 0.75);
+}
+
+/* Start the painting below the navbar, so its top is never covered, and fill
+   the strip behind the navbar with the sky's own colours. */
+#root {
+  --nav-space: var(--nav-height);
+  background:
+    linear-gradient(90deg, #efaece, #f29eb8 12%, #d392ba 25%, #f8c3cf 37%,
+      #f4abbf 50%, #edb7cc 62%, #cc9bcc 75%, #c28fc7 87%, #c98ec2)
+      top / 100% calc(var(--nav-space) + 1px) no-repeat,
+    url('/images/my-bg.webp') center var(--nav-space) / max(100%, 42.625rem) auto no-repeat,
+    url('/images/my-bg.webp') bottom / max(100%, 42.625rem)
+      calc(100% - var(--nav-space) - max(100vw, 42.625rem) * 1.684) no-repeat,
+    #180715;
+}
+
+#root main {
+  padding-top: var(--nav-space);
+}
+
+/* A light plum tint at the top of the page, so the links stay readable on
+   the pink. */
+#root .nav:not(.nav--solid) {
+  background: linear-gradient(rgb(70 20 70 / 0.5), rgb(70 20 70 / 0.25));
+  box-shadow: none;
+}

@@ -22,7 +22,6 @@
   position: relative; /* anchors the jellyfish and the octopus */
   isolation: isolate; /* lets the light rays sit between background and content */
   overflow-x: clip; /* the swaying rays would otherwise widen the page */
-  color: white; 
 }
 
 /* Sunlight from the surface: soft beams fanning down from above the middle
@@ -191,11 +190,13 @@
   display: flex;
   align-items: center;
   gap: 1.5rem; /* 24px */
-  min-height: 4.75rem; /* 76px */
+  height: 4.75rem; /* 76px */
 }
 
 .card__icon {
   flex: none;
+  width: 40px; 
+  height: 40px; 
 }
 
 .card__title {
